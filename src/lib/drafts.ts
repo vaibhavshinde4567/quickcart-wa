@@ -67,8 +67,19 @@ export async function loadDraft(userId?: string): Promise<SellerDraft | null> {
     const db = await openDb();
     const result = await new Promise<SellerDraft | undefined>((resolve, reject) => {
       const tx = db.transaction(STORE_NAME, "readonly");
-      const request = tx.objectStore(STORE_NAME).get(draftKey(userId));
-      request.onsuccess = () => resolve(request.result as SellerDraft | undefined);
+      const store = tx.objectStore(STORE_NAME);
+      const request = store.get(draftKey(userId));
+      request.onsuccess = () => {
+        const found = request.result as SellerDraft | undefined;
+        if (found || !userId) { resolve(found); return; }
+        const legacyRequest = store.get(DRAFT_KEY);
+        legacyRequest.onsuccess = () => {
+          const legacy = legacyRequest.result as SellerDraft | undefined;
+          if (isValidSellerDraft(legacy)) store.put(legacy, draftKey(userId));
+          resolve(legacy);
+        };
+        legacyRequest.onerror = () => reject(legacyRequest.error);
+      };
       request.onerror = () => reject(request.error);
     });
     db.close();
