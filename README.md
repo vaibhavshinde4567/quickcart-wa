@@ -27,12 +27,12 @@ npm run dev
 
 ## Current milestone
 
-Seller catalog creation and editing, IndexedDB draft persistence, compressed shareable storefront links, storefront QR, buyer cart, WhatsApp order handoff, UPI payment QR/intent links, optional HTTPS product-image URLs, product categories, buyer search/filter/sorting, downloadable order-estimate PDFs, and an installable offline app shell.
+Seller catalog creation and editing, IndexedDB draft persistence, compressed shareable storefront links, storefront QR, buyer cart, WhatsApp order handoff, UPI payment QR/intent links, optional HTTPS product-image URLs, product categories, buyer search/filter/sorting, optional per-product stock tracking with out-of-stock and quantity-limit enforcement, downloadable order-estimate PDFs, and an installable offline app shell.
 
 ## Privacy and payment limits
 
 - Anyone with a storefront link can inspect its catalog data. Do not put passwords, payment secrets, or customer details in it.
-- This static app does not receive or centrally track orders.
+- This static app does not receive or centrally track orders. Stock quantities are seller-maintained estimates and are not automatically decremented by WhatsApp handoff; update stock after confirming an order.
 - UPI details/QR can help initiate payment but cannot verify payment completion.
 - The downloadable PDF is an order estimate, not a tax invoice or payment receipt.
 - Seller drafts are saved in the browser's IndexedDB, with a LocalStorage fallback. Clearing browser data can erase them.
