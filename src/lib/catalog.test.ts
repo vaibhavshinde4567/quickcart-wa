@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createWhatsAppUrl, decodeCatalog, encodeCatalog, formatRupees, type ShopCatalog } from "./catalog";
+import { createWhatsAppUrl, decodeCatalog, encodeCatalog, formatRupees, isValidCatalog, type ShopCatalog } from "./catalog";
 
 const sample: ShopCatalog = {
   version: 1,
@@ -13,27 +13,42 @@ const sample: ShopCatalog = {
 
 describe("catalog share links", () => {
   it("round-trips a valid catalog", () => {
-    const encoded = encodeCatalog(sample);
-    expect(decodeCatalog(encoded)).toEqual(sample);
+    expect(decodeCatalog(encodeCatalog(sample))).toEqual(sample);
   });
 
-  it("rejects malformed or unsupported catalog data", () => {
+  it("accepts a valid catalog and rejects malformed or unsupported data", () => {
+    expect(isValidCatalog(sample)).toBe(true);
     expect(decodeCatalog("not-a-catalog")).toBeNull();
     expect(decodeCatalog("")).toBeNull();
+    expect(isValidCatalog({ ...sample, version: 2 })).toBe(false);
   });
 
-  it("rejects catalogs with an invalid WhatsApp number", () => {
-    const invalid = encodeCatalog({ ...sample, whatsapp: "123" });
-    expect(decodeCatalog(invalid)).toBeNull();
+  it("rejects invalid WhatsApp numbers and UPI IDs", () => {
+    expect(isValidCatalog({ ...sample, whatsapp: "123" })).toBe(false);
+    expect(isValidCatalog({ ...sample, upiId: "not-an-upi-id" })).toBe(false);
+  });
+
+  it("rejects blank, oversized, duplicate or malformed products", () => {
+    expect(isValidCatalog({ ...sample, products: [{ ...sample.products[0], name: " " }] })).toBe(false);
+    expect(isValidCatalog({ ...sample, products: [{ ...sample.products[0], name: "x".repeat(81) }] })).toBe(false);
+    expect(isValidCatalog({ ...sample, products: [{ ...sample.products[0], description: "x".repeat(101) }] })).toBe(false);
+    expect(isValidCatalog({ ...sample, products: [{ ...sample.products[0], pricePaise: -1 }] })).toBe(false);
+    expect(isValidCatalog({ ...sample, products: [{ ...sample.products[0], pricePaise: Number.MAX_SAFE_INTEGER }] })).toBe(false);
+    expect(isValidCatalog({ ...sample, products: [sample.products[0], sample.products[0]] })).toBe(false);
+  });
+
+  it("does not encode invalid catalogs", () => {
+    expect(() => encodeCatalog({ ...sample, whatsapp: "123" })).toThrow("invalid");
   });
 
   it("formats prices in Indian rupees", () => {
     expect(formatRupees(12550)).toContain("125.5");
   });
 
-  it("creates a WhatsApp Click to Chat URL", () => {
+  it("creates an encoded WhatsApp Click to Chat URL", () => {
     const url = createWhatsAppUrl(sample.whatsapp, "Hello from QuickCart");
     expect(url).toContain("https://wa.me/919876543210?text=");
     expect(url).toContain("Hello%20from%20QuickCart");
+    expect(() => createWhatsAppUrl("123", "Hello")).toThrow("10-digit");
   });
 });
