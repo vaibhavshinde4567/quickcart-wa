@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "quickcart-wa",
+  "name": "quickcart-wa-storefront",
   "compatibility_date": "2026-12-25",
   "assets": {
     "directory": "./dist",
