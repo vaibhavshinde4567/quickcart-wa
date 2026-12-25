@@ -43,7 +43,7 @@ export default function App() {
       doc.roundedRect(margin,y-5,pageWidth-margin*2,11,2,2,"F");
       doc.setFont("helvetica","bold");doc.setFontSize(8);doc.setTextColor(255,255,255);
       doc.text("ITEM",margin+4,y+1.5);doc.text("QTY",128,y+1.5,{align:"right"});
-      doc.text("UNIT PRICE",158,y+1.5,{align:"right}");doc.text("AMOUNT",right-4,y+1.5,{align:"right"});
+      doc.text("UNIT PRICE",158,y+1.5,{align:"right"});doc.text("AMOUNT",right-4,y+1.5,{align:"right"});
       return y+13;
     };
     const drawPageHeader=()=>{
@@ -91,7 +91,7 @@ export default function App() {
       doc.setFont("helvetica","bold");doc.text(money(p.pricePaise*qty[p.id]),right-4,y,{align:"right"});
       y+=rowHeight+2;
     });
-    if(y+48>270){doc.addPage();drawPageHeader();y=drawTableHeader(112);}
+    if(y+62>270){doc.addPage();drawPageHeader();y=drawTableHeader(112);}
     doc.setDrawColor(218,228,220);doc.line(margin,y+3,right,y+3);
     doc.setFont("helvetica","normal");doc.setFontSize(9);doc.setTextColor(105,117,109);
     doc.text("Items",margin+4,y+12);doc.text(String(rows.reduce((sum,p)=>sum+qty[p.id],0)),right-4,y+12,{align:"right"});
