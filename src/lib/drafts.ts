@@ -11,6 +11,8 @@ export type SellerDraft = {
 const DB_NAME = "quickcart-wa";
 const STORE_NAME = "seller-drafts";
 const DRAFT_KEY = "current";
+const draftKey = (userId?: string) => userId ? `seller:${userId}` : DRAFT_KEY;
+const localDraftKey = (userId?: string) => userId ? `quickcart-wa-draft:${userId}` : "quickcart-wa-draft";
 
 function openDb(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
@@ -36,13 +38,13 @@ export function isValidSellerDraft(value: unknown): value is SellerDraft {
     && typeof d.savedAt === "number" && Number.isFinite(d.savedAt);
 }
 
-export async function saveDraft(draft: SellerDraft): Promise<boolean> {
+export async function saveDraft(draft: SellerDraft, userId?: string): Promise<boolean> {
   let db: IDBDatabase | undefined;
   try {
     db = await openDb();
     await new Promise<void>((resolve, reject) => {
       const tx = db!.transaction(STORE_NAME, "readwrite");
-      tx.objectStore(STORE_NAME).put(draft, DRAFT_KEY);
+      tx.objectStore(STORE_NAME).put(draft, draftKey(userId));
       tx.oncomplete = () => resolve();
       tx.onerror = () => reject(tx.error);
       tx.onabort = () => reject(tx.error);
@@ -50,7 +52,7 @@ export async function saveDraft(draft: SellerDraft): Promise<boolean> {
     return true;
   } catch {
     try {
-      localStorage.setItem("quickcart-wa-draft", JSON.stringify(draft));
+      localStorage.setItem(localDraftKey(userId), JSON.stringify(draft));
       return true;
     } catch {
       return false;
@@ -60,12 +62,12 @@ export async function saveDraft(draft: SellerDraft): Promise<boolean> {
   }
 }
 
-export async function loadDraft(): Promise<SellerDraft | null> {
+export async function loadDraft(userId?: string): Promise<SellerDraft | null> {
   try {
     const db = await openDb();
     const result = await new Promise<SellerDraft | undefined>((resolve, reject) => {
       const tx = db.transaction(STORE_NAME, "readonly");
-      const request = tx.objectStore(STORE_NAME).get(DRAFT_KEY);
+      const request = tx.objectStore(STORE_NAME).get(draftKey(userId));
       request.onsuccess = () => resolve(request.result as SellerDraft | undefined);
       request.onerror = () => reject(request.error);
     });
@@ -75,7 +77,7 @@ export async function loadDraft(): Promise<SellerDraft | null> {
     // Try the localStorage fallback below.
   }
   try {
-    const raw = localStorage.getItem("quickcart-wa-draft");
+    const raw = localStorage.getItem(localDraftKey(userId));
     if (!raw) return null;
     const value: unknown = JSON.parse(raw);
     if (!value || typeof value !== "object" || Array.isArray(value)) return null;
