@@ -3,9 +3,9 @@
 A free, zero-backend WhatsApp storefront and bill generator for small businesses in India.
 
 ## Stack
-React + TypeScript + Vite, Tailwind CSS, LZ-String share links, WhatsApp Click to Chat, QRCode React, and Cloudflare Pages.
+React + TypeScript + Vite, Tailwind CSS, LZ-String share links, WhatsApp Click to Chat, QRCode React, and Cloudflare Workers Static Assets.
 
-## Run locally
+## Deploy to Cloudflare Workers\n\nThe repository includes `wrangler.jsonc`, which publishes the Vite production build in `dist` as static assets.\n\nIn Cloudflare's Git-connected Workers setup, use:\n- Build command: `npm run build`\n- Deploy command: `npx wrangler deploy`\n- Production branch: `main`\n\nThe build creates `dist` before Wrangler deploys it.\n\n## Run locally
 ```bash
 npm install
 npm run dev
