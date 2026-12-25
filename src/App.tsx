@@ -90,12 +90,12 @@ export default function App() {
       const line = item.name.slice(0, 42);
       doc.text(line, 18, y);
       doc.text(String(qty[item.id]), 130, y);
-      doc.text(formatRupees(item.pricePaise * qty[item.id]), 190, y, { align: "right" });
+      doc.text("INR " + (item.pricePaise * qty[item.id] / 100).toFixed(2), 190, y, { align: "right" });
       y += 8;
       if (y > 260) { doc.addPage(); y = 20; }
     });
     doc.setFont("helvetica", "bold");
-    doc.text("Total: " + formatRupees(total), 190, y + 8, { align: "right" });
+    doc.text("Total: INR " + (total / 100).toFixed(2), 190, y + 8, { align: "right" });
     doc.setFont("helvetica", "normal");
     doc.setFontSize(9);
     doc.text("This is an order estimate, not a tax invoice or payment receipt.", 18, y + 20);
