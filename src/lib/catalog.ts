@@ -1,6 +1,8 @@
 import { compressToEncodedURIComponent, decompressFromEncodedURIComponent } from "lz-string";
 
-export type Product = { id: string; name: string; pricePaise: number; description?: string; imageUrl?: string };
+export const PRODUCT_CATEGORIES = ["General", "Food & Drinks", "Clothing", "Beauty", "Electronics", "Home", "Other"] as const;
+export type ProductCategory = typeof PRODUCT_CATEGORIES[number];
+export type Product = { id: string; name: string; pricePaise: number; description?: string; imageUrl?: string; category?: ProductCategory };
 
 export function isValidImageUrl(value: string): boolean {
   if (!value || value.length > 2048) return false;
@@ -26,7 +28,7 @@ export function isValidProduct(value: unknown): value is Product {
     && Number.isSafeInteger(p.pricePaise) && (p.pricePaise as number) >= 0
     && (p.pricePaise as number) <= MAX_PRICE_PAISE
     && (p.description === undefined || (typeof p.description === "string" && p.description.length <= 100))
-    && (p.imageUrl === undefined || (typeof p.imageUrl === "string" && isValidImageUrl(p.imageUrl)));
+    && (p.imageUrl === undefined || (typeof p.imageUrl === "string" && isValidImageUrl(p.imageUrl)))\n    && (p.category === undefined || (typeof p.category === "string" && (PRODUCT_CATEGORIES as readonly string[]).includes(p.category)));
 }
 
 export function isValidProductList(value: unknown, allowEmpty = false): value is Product[] {
