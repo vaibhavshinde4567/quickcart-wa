@@ -2,7 +2,11 @@ import { compressToEncodedURIComponent, decompressFromEncodedURIComponent } from
 
 export const PRODUCT_CATEGORIES = ["General", "Food & Drinks", "Clothing", "Beauty", "Electronics", "Home", "Other"] as const;
 export type ProductCategory = typeof PRODUCT_CATEGORIES[number];
-export type Product = { id: string; name: string; pricePaise: number; description?: string; imageUrl?: string; category?: ProductCategory };
+export type Product = { id: string; name: string; pricePaise: number; description?: string; imageUrl?: string; category?: ProductCategory; stockQuantity?: number };
+
+export function getMaxOrderQuantity(product: Product): number {
+  return product.stockQuantity === undefined ? 99 : Math.min(99, product.stockQuantity);
+}
 
 export function isValidImageUrl(value: string): boolean {
   if (!value || value.length > 2048) return false;
@@ -38,7 +42,8 @@ export function isValidProduct(value: unknown): value is Product {
     && (p.pricePaise as number) <= MAX_PRICE_PAISE
     && (p.description === undefined || (typeof p.description === "string" && p.description.length <= 100))
     && (p.imageUrl === undefined || (typeof p.imageUrl === "string" && isValidImageUrl(p.imageUrl)))
-    && (p.category === undefined || (typeof p.category === "string" && (PRODUCT_CATEGORIES as readonly string[]).includes(p.category)));
+    && (p.category === undefined || (typeof p.category === "string" && (PRODUCT_CATEGORIES as readonly string[]).includes(p.category)))
+    && (p.stockQuantity === undefined || (Number.isSafeInteger(p.stockQuantity) && p.stockQuantity >= 0 && p.stockQuantity <= 999999));
 }
 
 export function isValidProductList(value: unknown, allowEmpty = false): value is Product[] {
