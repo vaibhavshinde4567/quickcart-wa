@@ -12,7 +12,7 @@ npm run dev
 ```
 
 ## Current milestone
-Seller catalog creation, compressed shareable storefront links, QR display, buyer cart, and WhatsApp order handoff.
+Seller catalog creation and editing, IndexedDB draft persistence, compressed shareable storefront links, storefront QR, buyer cart, WhatsApp order handoff, UPI payment QR/intent links, and an installable offline app shell.
 
 ## Privacy and payment limits
 - Anyone with a storefront link can inspect its catalog data. Do not put passwords, payment secrets, or customer details in it.
