@@ -5,9 +5,9 @@ export type CustomerDetails = { name: string; address?: string; instructions?: s
 
 export function normalizeCustomerDetails(details: CustomerDetails): CustomerDetails {
   return {
-    name: details.name.trim().replace(/\\s+/g, " ").slice(0, 80),
-    address: details.address?.trim().replace(/\\s+/g, " ").slice(0, 200) || undefined,
-    instructions: details.instructions?.trim().replace(/\\s+/g, " ").slice(0, 160) || undefined,
+    name: details.name.trim().replace(/\s+/g, " ").slice(0, 80),
+    address: details.address?.trim().replace(/\s+/g, " ").slice(0, 200) || undefined,
+    instructions: details.instructions?.trim().replace(/\s+/g, " ").slice(0, 160) || undefined,
   };
 }
 
@@ -28,7 +28,7 @@ export function buildOrderMessage(shopName: string, products: Product[], quantit
   const customerLines = ["Customer: " + details.name];
   if (details.address) customerLines.push("Delivery address: " + details.address);
   if (details.instructions) customerLines.push("Delivery instructions: " + details.instructions);
-  return ["Hello " + shopName + "! I would like to place an order:", "", ...customerLines, "", ...selected, "", "Total: " + formatRupees(total), "Please confirm availability and delivery details."].join("\\n");
+  return ["Hello " + shopName + "! I would like to place an order:", "", ...customerLines, "", ...selected, "", "Total: " + formatRupees(total), "Please confirm availability and delivery details."].join("\n");
 }
 
 export function createUpiPaymentLink(catalog: ShopCatalog, totalPaise: number): string {
