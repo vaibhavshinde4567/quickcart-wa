@@ -11,7 +11,22 @@ const sample: ShopCatalog = {
   ]
 };
 
-describe("product price input", () => {\n  it("accepts zero and valid rupee amounts", () => {\n    expect(parseProductPrice("0")).toBe(0);\n    expect(parseProductPrice("299.50")).toBe(299.5);\n  });\n\n  it("rejects blank, non-finite, negative and oversized prices", () => {\n    expect(parseProductPrice("")).toBeNull();\n    expect(parseProductPrice("   ")).toBeNull();\n    expect(parseProductPrice("abc")).toBeNull();\n    expect(parseProductPrice("-1")).toBeNull();\n    expect(parseProductPrice("10000000.01")).toBeNull();\n  });\n});\n\ndescribe("catalog product sorting", () => {
+describe("product price input", () => {
+  it("accepts zero and valid rupee amounts", () => {
+    expect(parseProductPrice("0")).toBe(0);
+    expect(parseProductPrice("299.50")).toBe(299.5);
+  });
+
+  it("rejects blank, non-finite, negative and oversized prices", () => {
+    expect(parseProductPrice("")).toBeNull();
+    expect(parseProductPrice("   ")).toBeNull();
+    expect(parseProductPrice("abc")).toBeNull();
+    expect(parseProductPrice("-1")).toBeNull();
+    expect(parseProductPrice("10000000.01")).toBeNull();
+  });
+});
+
+describe("catalog product sorting", () => {
   const products = [
     { id: "b", name: "Banana", pricePaise: 200 },
     { id: "a", name: "Apple", pricePaise: 100 },
