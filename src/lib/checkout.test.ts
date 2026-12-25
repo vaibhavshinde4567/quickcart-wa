@@ -10,6 +10,16 @@ describe("customer checkout", () => {
     expect(calculateOrderTotal(catalog.products, { soap: -1, oil: 1 })).toBe(12550);
     expect(calculateOrderTotal(catalog.products, { soap: 100 })).toBe(0);
   });
+  it("does not calculate or message quantities above tracked stock", () => {
+    const stocked = [{ id: "limited", name: "Limited item", pricePaise: 500, stockQuantity: 2 }];
+    expect(calculateOrderTotal(stocked, { limited: 3 })).toBe(0);
+    expect(calculateOrderTotal(stocked, { limited: 2 })).toBe(1000);
+    expect(buildOrderMessage("Maya Shop", stocked, { limited: 3 })).toBe("");
+    expect(buildOrderMessage("Maya Shop", stocked, { limited: 2 })).toContain("Limited item x 2");
+  });
+  it("allows legacy products with untracked stock to keep the existing quantity limit", () => {
+    expect(calculateOrderTotal(catalog.products, { soap: 99 })).toBe(297000);
+  });
   it("creates a readable WhatsApp order message", () => {
     const message = buildOrderMessage(catalog.shopName, catalog.products, { soap: 2 });
     expect(message).toContain("Hello Maya Shop!");
