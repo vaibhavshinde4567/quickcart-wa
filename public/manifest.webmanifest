@@ -1,0 +1,13 @@
+{
+  "name": "QuickCart WA",
+  "short_name": "QuickCart",
+  "description": "A simple WhatsApp storefront for independent sellers.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f7f7f4",
+  "theme_color": "#1f6b4f",
+  "icons": [
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
