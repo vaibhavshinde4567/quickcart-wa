@@ -1,4 +1,4 @@
-const CACHE = "quickcart-shell-v2";
+const CACHE = "quickcart-shell-v3";
 const SHELL = ["/", "/manifest.webmanifest", "/icon.svg"];
 
 self.addEventListener("install", event => {
@@ -34,7 +34,7 @@ self.addEventListener("fetch", event => {
     return;
   }
   event.respondWith(caches.match(request).then(cached => cached || fetch(request).then(response => {
-    if (response.ok) {
+    if (response.ok && response.type === "basic") {
       const copy = response.clone();
       void caches.open(CACHE).then(cache => cache.put(request, copy));
     }
