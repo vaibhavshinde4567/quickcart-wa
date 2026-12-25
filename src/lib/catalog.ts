@@ -1,6 +1,16 @@
 import { compressToEncodedURIComponent, decompressFromEncodedURIComponent } from "lz-string";
 
-export type Product = { id: string; name: string; pricePaise: number; description?: string };
+export type Product = { id: string; name: string; pricePaise: number; description?: string; imageUrl?: string };
+
+export function isValidImageUrl(value: string): boolean {
+  if (!value || value.length > 2048) return false;
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" && !!url.hostname && !url.username && !url.password;
+  } catch {
+    return false;
+  }
+}
 export type ShopCatalog = { version: 1; shopName: string; whatsapp: string; upiId?: string; products: Product[] };
 
 const UPI_PATTERN = /^[A-Za-z0-9._-]+@[A-Za-z0-9.-]{2,}$/;
@@ -15,7 +25,8 @@ export function isValidProduct(value: unknown): value is Product {
     && typeof p.name === "string" && p.name.trim().length > 0 && p.name.length <= 80
     && Number.isSafeInteger(p.pricePaise) && (p.pricePaise as number) >= 0
     && (p.pricePaise as number) <= MAX_PRICE_PAISE
-    && (p.description === undefined || (typeof p.description === "string" && p.description.length <= 100));
+    && (p.description === undefined || (typeof p.description === "string" && p.description.length <= 100))
+    && (p.imageUrl === undefined || (typeof p.imageUrl === "string" && isValidImageUrl(p.imageUrl)));
 }
 
 export function isValidProductList(value: unknown, allowEmpty = false): value is Product[] {
