@@ -1,4 +1,4 @@
-import type { Product } from "./catalog";
+import { isValidProductList, type Product } from "./catalog";
 
 export type SellerDraft = {
   shopName: string;
@@ -24,6 +24,16 @@ function openDb(): Promise<IDBDatabase> {
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => reject(request.error);
   });
+}
+
+function isValidDraft(value: unknown): value is SellerDraft {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  const d = value as Partial<SellerDraft>;
+  return typeof d.shopName === "string" && d.shopName.length <= 80
+    && typeof d.whatsapp === "string" && d.whatsapp.length <= 10
+    && typeof d.upiId === "string" && d.upiId.length <= 100
+    && isValidProductList(d.products)
+    && typeof d.savedAt === "number" && Number.isFinite(d.savedAt);
 }
 
 export async function saveDraft(draft: SellerDraft): Promise<void> {
@@ -52,7 +62,7 @@ export async function loadDraft(): Promise<SellerDraft | null> {
       request.onerror = () => reject(request.error);
     });
     db.close();
-    if (result && typeof result.shopName === "string" && typeof result.whatsapp === "string" && Array.isArray(result.products)) return result;
+    if (isValidDraft(result)) return result;
   } catch {
     // Try the localStorage fallback below.
   }
@@ -62,7 +72,7 @@ export async function loadDraft(): Promise<SellerDraft | null> {
     const value: unknown = JSON.parse(raw);
     if (!value || typeof value !== "object") return null;
     const d = value as Partial<SellerDraft>;
-    if (typeof d.shopName !== "string" || typeof d.whatsapp !== "string" || !Array.isArray(d.products)) return null;
+    if (typeof d.shopName !== "string" || d.shopName.length > 80 || typeof d.whatsapp !== "string" || d.whatsapp.length > 10 || typeof d.upiId !== "string" || d.upiId.length > 100 || !isValidProductList(d.products)) return null;
     return { shopName: d.shopName, whatsapp: d.whatsapp, upiId: typeof d.upiId === "string" ? d.upiId : "", products: d.products, savedAt: typeof d.savedAt === "number" ? d.savedAt : Date.now() };
   } catch { return null; }
 }
