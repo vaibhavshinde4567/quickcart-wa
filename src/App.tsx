@@ -66,7 +66,7 @@ export default function App() {
       doc.text(buyer.whatsapp?"+91 "+buyer.whatsapp:"WhatsApp",margin+100,93);
     };
     const drawFooter=()=>{
-      const pages=doc.internal.getNumberOfPages();
+      const pages=doc.getNumberOfPages();
       for(let i=1;i<=pages;i++){
         doc.setPage(i);doc.setDrawColor(224,232,226);doc.line(margin,282,right,282);
         doc.setFont("helvetica","normal");doc.setFontSize(7.5);doc.setTextColor(125,137,129);
