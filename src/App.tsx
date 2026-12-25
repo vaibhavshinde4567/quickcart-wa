@@ -65,6 +65,25 @@ export default function App() {
       doc.text(buyer.shopName.slice(0,42),margin+4,93);
       doc.text(buyer.whatsapp?"+91 "+buyer.whatsapp:"WhatsApp",margin+100,93);
     };
+    const drawCustomerDetails=()=>{
+      const details: Array<[string,string]> = [
+        ["CUSTOMER",customerDetails.name],
+        ...(customerDetails.address?[["DELIVERY ADDRESS",customerDetails.address] as [string,string]]:[]),
+        ...(customerDetails.instructions?[["INSTRUCTIONS",customerDetails.instructions] as [string,string]]:[]),
+      ].map(([label,value])=>[label,value]);
+      const rows=details.map(([label,value])=>({label,lines:doc.splitTextToSize(value,pageWidth-margin*2-42) as string[]}));
+      const height=rows.reduce((sum,item)=>sum+Math.max(5,item.lines.length*4)+2,7);
+      doc.setFillColor(241,247,242);doc.roundedRect(margin,104,pageWidth-margin*2,height,2,2,"F");
+      let lineY=111;
+      rows.forEach(item=>{
+        doc.setFont("helvetica","bold");doc.setFontSize(7);doc.setTextColor(91,111,98);
+        doc.text(item.label,margin+4,lineY);
+        doc.setFont("helvetica","normal");doc.setFontSize(8.5);doc.setTextColor(32,53,41);
+        doc.text(item.lines,margin+42,lineY);
+        lineY+=Math.max(5,item.lines.length*4)+2;
+      });
+      return 104+height;
+    };
     const drawFooter=()=>{
       const pages=doc.getNumberOfPages();
       for(let i=1;i<=pages;i++){
