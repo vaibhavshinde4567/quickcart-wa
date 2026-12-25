@@ -27,7 +27,7 @@ npm run dev
 
 ## Current milestone
 
-Seller catalog creation and editing, IndexedDB draft persistence, compressed shareable storefront links, storefront QR, buyer cart, WhatsApp order handoff, UPI payment QR/intent links, downloadable order-estimate PDFs, and an installable offline app shell.
+Seller catalog creation and editing, IndexedDB draft persistence, compressed shareable storefront links, storefront QR, buyer cart, WhatsApp order handoff, UPI payment QR/intent links, optional HTTPS product-image URLs, downloadable order-estimate PDFs, and an installable offline app shell.
 
 ## Privacy and payment limits
 
@@ -36,6 +36,7 @@ Seller catalog creation and editing, IndexedDB draft persistence, compressed sha
 - UPI details/QR can help initiate payment but cannot verify payment completion.
 - The downloadable PDF is an order estimate, not a tax invoice or payment receipt.
 - Seller drafts are saved in the browser's IndexedDB, with a LocalStorage fallback. Clearing browser data can erase them.
+- Product photos are optional HTTPS image URLs hosted by the seller or an image host; QuickCart does not upload or store image files. A linked image may stop working if its host removes it or blocks embedding.
 
 ## Tests
 
