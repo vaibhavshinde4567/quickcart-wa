@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createWhatsAppUrl, decodeCatalog, encodeCatalog, formatRupees, isValidCatalog, isValidImageUrl, type ShopCatalog } from "./catalog";
+import { createWhatsAppUrl, decodeCatalog, encodeCatalog, formatRupees, isValidCatalog, isValidImageUrl, sortProducts, type ShopCatalog } from "./catalog";
 
 const sample: ShopCatalog = {
   version: 1,
@@ -10,6 +10,21 @@ const sample: ShopCatalog = {
     { id: "cake-1", name: "Chocolate cake", pricePaise: 12550, description: "Half kg" }
   ]
 };
+
+describe("catalog product sorting", () => {
+  const products = [
+    { id: "b", name: "Banana", pricePaise: 200 },
+    { id: "a", name: "Apple", pricePaise: 100 },
+    { id: "c", name: "Cherry", pricePaise: 300 }
+  ];
+  it("sorts by price and name without mutating the original list", () => {
+    expect(sortProducts(products, "price-low").map(p => p.id)).toEqual(["a", "b", "c"]);
+    expect(sortProducts(products, "price-high").map(p => p.id)).toEqual(["c", "b", "a"]);
+    expect(sortProducts(products, "name").map(p => p.id)).toEqual(["a", "b", "c"]);
+    expect(sortProducts(products, "featured")).toEqual(products);
+    expect(products.map(p => p.id)).toEqual(["b", "a", "c"]);
+  });
+});
 
 describe("catalog share links", () => {
   it("round-trips a valid catalog", () => {
