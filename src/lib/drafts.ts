@@ -32,7 +32,7 @@ function isValidDraft(value: unknown): value is SellerDraft {
   return typeof d.shopName === "string" && d.shopName.length <= 80
     && typeof d.whatsapp === "string" && d.whatsapp.length <= 10
     && typeof d.upiId === "string" && d.upiId.length <= 100
-    && isValidProductList(d.products)
+    && isValidProductList(d.products, true)
     && typeof d.savedAt === "number" && Number.isFinite(d.savedAt);
 }
 
