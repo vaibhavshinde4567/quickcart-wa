@@ -21,5 +21,19 @@ Seller catalog creation and editing, IndexedDB draft persistence, compressed sha
 - The downloadable PDF is an order estimate, not a tax invoice or payment receipt.
 - Seller drafts are saved in the browser's IndexedDB, with a LocalStorage fallback. Clearing browser data can erase them.
 
-## Cloudflare Pages
-Build command: `npm run build` · Output directory: `dist`.
+## Tests
+```bash
+npm test
+npm run typecheck
+npm run build
+```
+
+## Deploy to Cloudflare Pages
+1. Sign in to the Cloudflare dashboard and open **Workers & Pages**.
+2. Choose **Create application → Pages → Connect to Git**.
+3. Select `vaibhavshinde4567/quickcart-wa` and the `main` branch.
+4. Choose **Vite** as the framework preset.
+5. Set the build command to `npm run build` and the output directory to `dist`.
+6. Save and deploy. Cloudflare will provide a `*.pages.dev` address and rebuild when `main` changes.
+
+No API keys or server environment variables are required for the current static app.
