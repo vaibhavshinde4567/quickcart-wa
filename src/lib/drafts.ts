@@ -66,7 +66,7 @@ export async function loadDraft(userId?: string): Promise<SellerDraft | null> {
   try {
     const db = await openDb();
     const result = await new Promise<SellerDraft | undefined>((resolve, reject) => {
-      const tx = db.transaction(STORE_NAME, "readonly");
+      const tx = db.transaction(STORE_NAME, userId ? "readwrite" : "readonly");
       const store = tx.objectStore(STORE_NAME);
       const request = store.get(draftKey(userId));
       request.onsuccess = () => {
@@ -88,7 +88,7 @@ export async function loadDraft(userId?: string): Promise<SellerDraft | null> {
     // Try the localStorage fallback below.
   }
   try {
-    const raw = localStorage.getItem(localDraftKey(userId));
+    const raw = localStorage.getItem(localDraftKey(userId)) || (userId ? localStorage.getItem("quickcart-wa-draft") : null);
     if (!raw) return null;
     const value: unknown = JSON.parse(raw);
     if (!value || typeof value !== "object" || Array.isArray(value)) return null;
