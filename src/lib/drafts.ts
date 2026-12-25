@@ -26,7 +26,7 @@ function openDb(): Promise<IDBDatabase> {
   });
 }
 
-function isValidDraft(value: unknown): value is SellerDraft {
+export function isValidSellerDraft(value: unknown): value is SellerDraft {
   if (!value || typeof value !== "object" || Array.isArray(value)) return false;
   const d = value as Partial<SellerDraft>;
   return typeof d.shopName === "string" && d.shopName.length <= 80
@@ -62,7 +62,7 @@ export async function loadDraft(): Promise<SellerDraft | null> {
       request.onerror = () => reject(request.error);
     });
     db.close();
-    if (isValidDraft(result)) return result;
+    if (isValidSellerDraft(result)) return result;
   } catch {
     // Try the localStorage fallback below.
   }
@@ -70,9 +70,15 @@ export async function loadDraft(): Promise<SellerDraft | null> {
     const raw = localStorage.getItem("quickcart-wa-draft");
     if (!raw) return null;
     const value: unknown = JSON.parse(raw);
-    if (!value || typeof value !== "object") return null;
-    const d = value as Partial<SellerDraft>;
-    if (typeof d.shopName !== "string" || d.shopName.length > 80 || typeof d.whatsapp !== "string" || d.whatsapp.length > 10 || typeof d.upiId !== "string" || d.upiId.length > 100 || !isValidProductList(d.products)) return null;
-    return { shopName: d.shopName, whatsapp: d.whatsapp, upiId: typeof d.upiId === "string" ? d.upiId : "", products: d.products, savedAt: typeof d.savedAt === "number" ? d.savedAt : Date.now() };
+    if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+    const candidate = value as Partial<SellerDraft>;
+    const normalized: SellerDraft = {
+      shopName: typeof candidate.shopName === "string" ? candidate.shopName : "",
+      whatsapp: typeof candidate.whatsapp === "string" ? candidate.whatsapp : "",
+      upiId: typeof candidate.upiId === "string" ? candidate.upiId : "",
+      products: Array.isArray(candidate.products) ? candidate.products : [],
+      savedAt: typeof candidate.savedAt === "number" ? candidate.savedAt : Date.now()
+    };
+    return isValidSellerDraft(normalized) ? normalized : null;
   } catch { return null; }
 }
