@@ -19,7 +19,7 @@ Seller catalog creation and editing, IndexedDB draft persistence, compressed sha
 - This static app does not receive or centrally track orders.
 - UPI details/QR can help initiate payment but cannot verify payment completion.
 - The downloadable PDF is an order estimate, not a tax invoice or payment receipt.
-- Seller drafts are currently held in the page state and are not yet saved between visits.
+- Seller drafts are saved in the browser's IndexedDB, with a LocalStorage fallback. Clearing browser data can erase them.
 
 ## Cloudflare Pages
 Build command: `npm run build` · Output directory: `dist`.
