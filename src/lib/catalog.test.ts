@@ -34,6 +34,12 @@ describe("catalog share links", () => {
     expect(isValidCatalog({ ...sample, products: [{ ...sample.products[0], imageUrl: "http://bad.example/photo.jpg" }] })).toBe(false);
   });
 
+  it("round-trips product categories and rejects unknown categories", () => {
+    const categorized = { ...sample, products: [{ ...sample.products[0], category: "Food & Drinks" as const }] };
+    expect(decodeCatalog(encodeCatalog(categorized))).toEqual(categorized);
+    expect(isValidCatalog({ ...sample, products: [{ ...sample.products[0], category: "Unknown" }] })).toBe(false);
+  });
+
   it("rejects invalid WhatsApp numbers and UPI IDs", () => {
     expect(isValidCatalog({ ...sample, whatsapp: "123" })).toBe(false);
     expect(isValidCatalog({ ...sample, upiId: "not-an-upi-id" })).toBe(false);
