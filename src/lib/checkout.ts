@@ -1,17 +1,17 @@
-import { formatRupees, type Product, type ShopCatalog } from "./catalog";
+import { formatRupees, getMaxOrderQuantity, type Product, type ShopCatalog } from "./catalog";
 
 export type Quantities = Record<string, number>;
 
 export function calculateOrderTotal(products: Product[], quantities: Quantities): number {
   return products.reduce((sum, product) => {
     const quantity = quantities[product.id] ?? 0;
-    if (!Number.isInteger(quantity) || quantity < 0 || quantity > 99) return sum;
+    if (!Number.isInteger(quantity) || quantity < 0 || quantity > getMaxOrderQuantity(product)) return sum;
     return sum + product.pricePaise * quantity;
   }, 0);
 }
 
 export function buildOrderMessage(shopName: string, products: Product[], quantities: Quantities): string {
-  const selected = products.filter(product => Number.isInteger(quantities[product.id]) && quantities[product.id] > 0 && quantities[product.id] <= 99)
+  const selected = products.filter(product => Number.isInteger(quantities[product.id]) && quantities[product.id] > 0 && quantities[product.id] <= getMaxOrderQuantity(product))
     .map(product => "- " + product.name + " x " + quantities[product.id] + " = " + formatRupees(product.pricePaise * quantities[product.id]));
   if (!selected.length) return "";
   const total = calculateOrderTotal(products, quantities);
