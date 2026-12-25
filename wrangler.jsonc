@@ -10,14 +10,11 @@
       "/api/*"
     ]
   },
-  "unsafe": {
-    "bindings": [
-      {
-        "name": "UPLOAD_RATE_LIMITER",
-        "type": "ratelimit",
-        "namespace_id": "1001",
-        "simple": { "limit": 10, "period": 60 }
-      }
-    ]
-  }
+  "ratelimits": [
+    {
+      "name": "UPLOAD_RATE_LIMITER",
+      "namespace_id": "1001",
+      "simple": { "limit": 10, "period": 60 }
+    }
+  ]
 }
