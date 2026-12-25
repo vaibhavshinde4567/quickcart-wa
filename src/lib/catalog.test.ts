@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createWhatsAppUrl, decodeCatalog, encodeCatalog, formatRupees, isValidCatalog, type ShopCatalog } from "./catalog";
+import { createWhatsAppUrl, decodeCatalog, encodeCatalog, formatRupees, isValidCatalog, isValidImageUrl, type ShopCatalog } from "./catalog";
 
 const sample: ShopCatalog = {
   version: 1,
@@ -22,6 +22,16 @@ describe("catalog share links", () => {
     expect(decodeCatalog("")).toBeNull();
     expect(decodeCatalog("x".repeat(7001))).toBeNull();
     expect(isValidCatalog({ ...sample, version: 2 })).toBe(false);
+  });
+
+  it("accepts safe HTTPS image URLs and rejects unsafe or malformed URLs", () => {
+    expect(isValidImageUrl("https://images.example.com/cake.jpg")).toBe(true);
+    expect(isValidImageUrl("http://images.example.com/cake.jpg")).toBe(false);
+    expect(isValidImageUrl("javascript:alert(1)")).toBe(false);
+    expect(isValidImageUrl("data:image/png;base64,abc")).toBe(false);
+    expect(isValidImageUrl("https://user:pass@example.com/photo.jpg")).toBe(false);
+    expect(isValidImageUrl("not a url")).toBe(false);
+    expect(isValidCatalog({ ...sample, products: [{ ...sample.products[0], imageUrl: "http://bad.example/photo.jpg" }] })).toBe(false);
   });
 
   it("rejects invalid WhatsApp numbers and UPI IDs", () => {
