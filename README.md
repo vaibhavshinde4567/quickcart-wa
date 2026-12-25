@@ -27,7 +27,7 @@ npm run dev
 
 ## Current milestone
 
-Seller catalog creation and editing, IndexedDB draft persistence, compressed shareable storefront links, storefront QR, buyer cart, WhatsApp order handoff, UPI payment QR/intent links, optional HTTPS product-image URLs, downloadable order-estimate PDFs, and an installable offline app shell.
+Seller catalog creation and editing, IndexedDB draft persistence, compressed shareable storefront links, storefront QR, buyer cart, WhatsApp order handoff, UPI payment QR/intent links, optional HTTPS product-image URLs, product categories and buyer search/filter, downloadable order-estimate PDFs, and an installable offline app shell.
 
 ## Privacy and payment limits
 
