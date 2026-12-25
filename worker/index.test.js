@@ -66,6 +66,14 @@ describe("Cloudinary signature endpoint protection", () => {
     expect(env.UPLOAD_RATE_LIMITER.limit).not.toHaveBeenCalled();
   });
 
+  it("returns 503 when the rate limiter binding is missing", async () => {
+    const env = makeEnv();
+    delete env.UPLOAD_RATE_LIMITER;
+    const response = await worker.fetch(makeRequest(), env);
+
+    expect(response.status).toBe(503);
+  });
+
   it("returns 429 when the rate limiter blocks a request", async () => {
     const env = makeEnv(false);
     const response = await worker.fetch(makeRequest(), env);
