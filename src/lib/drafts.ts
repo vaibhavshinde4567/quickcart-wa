@@ -1,0 +1,68 @@
+import type { Product } from "./catalog";
+
+export type SellerDraft = {
+  shopName: string;
+  whatsapp: string;
+  upiId: string;
+  products: Product[];
+  savedAt: number;
+};
+
+const DB_NAME = "quickcart-wa";
+const STORE_NAME = "seller-drafts";
+const DRAFT_KEY = "current";
+
+function openDb(): Promise<IDBDatabase> {
+  return new Promise((resolve, reject) => {
+    if (!("indexedDB" in window)) return reject(new Error("IndexedDB unavailable"));
+    const request = indexedDB.open(DB_NAME, 1);
+    request.onupgradeneeded = () => {
+      if (!request.result.objectStoreNames.contains(STORE_NAME)) {
+        request.result.createObjectStore(STORE_NAME);
+      }
+    };
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+}
+
+export async function saveDraft(draft: SellerDraft): Promise<void> {
+  try {
+    const db = await openDb();
+    await new Promise<void>((resolve, reject) => {
+      const tx = db.transaction(STORE_NAME, "readwrite");
+      tx.objectStore(STORE_NAME).put(draft, DRAFT_KEY);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+      tx.onabort = () => reject(tx.error);
+    });
+    db.close();
+  } catch {
+    try { localStorage.setItem("quickcart-wa-draft", JSON.stringify(draft)); } catch { /* storage may be full or disabled */ }
+  }
+}
+
+export async function loadDraft(): Promise<SellerDraft | null> {
+  try {
+    const db = await openDb();
+    const result = await new Promise<SellerDraft | undefined>((resolve, reject) => {
+      const tx = db.transaction(STORE_NAME, "readonly");
+      const request = tx.objectStore(STORE_NAME).get(DRAFT_KEY);
+      request.onsuccess = () => resolve(request.result as SellerDraft | undefined);
+      request.onerror = () => reject(request.error);
+    });
+    db.close();
+    if (result && typeof result.shopName === "string" && typeof result.whatsapp === "string" && Array.isArray(result.products)) return result;
+  } catch {
+    // Try the localStorage fallback below.
+  }
+  try {
+    const raw = localStorage.getItem("quickcart-wa-draft");
+    if (!raw) return null;
+    const value: unknown = JSON.parse(raw);
+    if (!value || typeof value !== "object") return null;
+    const d = value as Partial<SellerDraft>;
+    if (typeof d.shopName !== "string" || typeof d.whatsapp !== "string" || !Array.isArray(d.products)) return null;
+    return { shopName: d.shopName, whatsapp: d.whatsapp, upiId: typeof d.upiId === "string" ? d.upiId : "", products: d.products, savedAt: typeof d.savedAt === "number" ? d.savedAt : Date.now() };
+  } catch { return null; }
+}
