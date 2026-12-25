@@ -55,6 +55,16 @@ describe("catalog share links", () => {
     expect(isValidCatalog({ ...sample, products: [{ ...sample.products[0], category: "Unknown" }] })).toBe(false);
   });
 
+
+  it("supports optional stock tracking and rejects invalid stock quantities", () => {
+    expect(isValidCatalog(sample)).toBe(true);
+    expect(isValidCatalog({ ...sample, products: [{ ...sample.products[0], stockQuantity: 0 }] })).toBe(true);
+    expect(isValidCatalog({ ...sample, products: [{ ...sample.products[0], stockQuantity: 12 }] })).toBe(true);
+    expect(isValidCatalog({ ...sample, products: [{ ...sample.products[0], stockQuantity: -1 }] })).toBe(false);
+    expect(isValidCatalog({ ...sample, products: [{ ...sample.products[0], stockQuantity: 1.5 }] })).toBe(false);
+    expect(isValidCatalog({ ...sample, products: [{ ...sample.products[0], stockQuantity: 1000000 }] })).toBe(false);
+  });
+
   it("rejects invalid WhatsApp numbers and UPI IDs", () => {
     expect(isValidCatalog({ ...sample, whatsapp: "123" })).toBe(false);
     expect(isValidCatalog({ ...sample, upiId: "not-an-upi-id" })).toBe(false);
