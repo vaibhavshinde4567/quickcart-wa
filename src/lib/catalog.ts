@@ -28,7 +28,8 @@ export function isValidProduct(value: unknown): value is Product {
     && Number.isSafeInteger(p.pricePaise) && (p.pricePaise as number) >= 0
     && (p.pricePaise as number) <= MAX_PRICE_PAISE
     && (p.description === undefined || (typeof p.description === "string" && p.description.length <= 100))
-    && (p.imageUrl === undefined || (typeof p.imageUrl === "string" && isValidImageUrl(p.imageUrl)))\n    && (p.category === undefined || (typeof p.category === "string" && (PRODUCT_CATEGORIES as readonly string[]).includes(p.category)));
+    && (p.imageUrl === undefined || (typeof p.imageUrl === "string" && isValidImageUrl(p.imageUrl)))
+    && (p.category === undefined || (typeof p.category === "string" && (PRODUCT_CATEGORIES as readonly string[]).includes(p.category)));
 }
 
 export function isValidProductList(value: unknown, allowEmpty = false): value is Product[] {
