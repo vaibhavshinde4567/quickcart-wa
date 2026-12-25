@@ -24,9 +24,11 @@ export default {
       if (!clientIp) {
         return new Response(JSON.stringify({ error: "Request could not be verified" }), { status: 403, headers: JSON_HEADERS });
       }
-      const rate = await env.UPLOAD_RATE_LIMITER.limit({ key: clientIp });
-      if (!rate.success) {
-        return new Response(JSON.stringify({ error: "Too many upload requests. Please wait a minute and try again." }), { status: 429, headers: { ...JSON_HEADERS, "Retry-After": "60" } });
+      if (env.UPLOAD_RATE_LIMITER) {
+        const rate = await env.UPLOAD_RATE_LIMITER.limit({ key: clientIp });
+        if (!rate.success) {
+          return new Response(JSON.stringify({ error: "Too many upload requests. Please wait a minute and try again." }), { status: 429, headers: { ...JSON_HEADERS, "Retry-After": "60" } });
+        }
       }
       if (!env.CLOUDINARY_CLOUD_NAME || !env.CLOUDINARY_API_KEY || !env.CLOUDINARY_API_SECRET) {
         return new Response(JSON.stringify({ error: "Image uploads are not configured" }), { status: 503, headers: JSON_HEADERS });
