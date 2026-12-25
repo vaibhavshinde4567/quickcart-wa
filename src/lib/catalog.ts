@@ -6,6 +6,7 @@ export type ShopCatalog = { version: 1; shopName: string; whatsapp: string; upiI
 const UPI_PATTERN = /^[A-Za-z0-9._-]+@[A-Za-z0-9.-]{2,}$/;
 const MAX_PRODUCTS = 100;
 const MAX_PRICE_PAISE = 1_000_000_000;
+const MAX_SHARE_LENGTH = 7000;
 
 export function isValidProduct(value: unknown): value is Product {
   if (!value || typeof value !== "object" || Array.isArray(value)) return false;
@@ -36,7 +37,7 @@ export function isValidCatalog(value: unknown): value is ShopCatalog {
   const c = value as Partial<ShopCatalog>;
   return c.version === 1
     && typeof c.shopName === "string" && c.shopName.trim().length >= 2 && c.shopName.length <= 80
-    && typeof c.whatsapp === "string" && /^\d{10}$/.test(c.whatsapp)
+    && typeof c.whatsapp === "string" && /^\\d{10}$/.test(c.whatsapp)
     && (c.upiId === undefined || (typeof c.upiId === "string" && isValidUpiId(c.upiId)))
     && isValidProductList(c.products);
 }
@@ -44,13 +45,15 @@ export function isValidCatalog(value: unknown): value is ShopCatalog {
 export function encodeCatalog(c: ShopCatalog): string {
   if (!isValidCatalog(c)) throw new Error("Shop details or product data are invalid.");
   const s = compressToEncodedURIComponent(JSON.stringify(c));
-  if (s.length > 7000) throw new Error("Catalog too large for a share link.");
+  if (s.length > MAX_SHARE_LENGTH) throw new Error("Catalog too large for a share link.");
   return s;
 }
 
 export function decodeCatalog(hash: string): ShopCatalog | null {
   try {
-    const raw = decompressFromEncodedURIComponent(hash.replace(/^#/, ""));
+    const encoded = hash.replace(/^#/, "");
+    if (!encoded || encoded.length > MAX_SHARE_LENGTH) return null;
+    const raw = decompressFromEncodedURIComponent(encoded);
     if (!raw) return null;
     const value: unknown = JSON.parse(raw);
     if (!isValidCatalog(value)) return null;
@@ -65,6 +68,6 @@ export function formatRupees(p: number): string {
 }
 
 export function createWhatsAppUrl(phone: string, message: string): string {
-  if (!/^\d{10}$/.test(phone)) throw new Error("A valid 10-digit WhatsApp number is required.");
+  if (!/^\\d{10}$/.test(phone)) throw new Error("A valid 10-digit WhatsApp number is required.");
   return "https://wa.me/91" + phone + "?text=" + encodeURIComponent(message);
 }
