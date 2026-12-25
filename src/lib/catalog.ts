@@ -17,8 +17,8 @@ export function isValidProduct(value: unknown): value is Product {
     && (p.description === undefined || (typeof p.description === "string" && p.description.length <= 100));
 }
 
-export function isValidProductList(value: unknown): value is Product[] {
-  if (!Array.isArray(value) || value.length < 1 || value.length > MAX_PRODUCTS) return false;
+export function isValidProductList(value: unknown, allowEmpty = false): value is Product[] {
+  if (!Array.isArray(value) || (!allowEmpty && value.length < 1) || value.length > MAX_PRODUCTS) return false;
   const ids = new Set<string>();
   for (const item of value) {
     if (!isValidProduct(item) || ids.has(item.id)) return false;
