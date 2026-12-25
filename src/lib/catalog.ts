@@ -37,7 +37,7 @@ export function isValidCatalog(value: unknown): value is ShopCatalog {
   const c = value as Partial<ShopCatalog>;
   return c.version === 1
     && typeof c.shopName === "string" && c.shopName.trim().length >= 2 && c.shopName.length <= 80
-    && typeof c.whatsapp === "string" && /^\\d{10}$/.test(c.whatsapp)
+    && typeof c.whatsapp === "string" && /^\d{10}$/.test(c.whatsapp)
     && (c.upiId === undefined || (typeof c.upiId === "string" && isValidUpiId(c.upiId)))
     && isValidProductList(c.products);
 }
@@ -68,6 +68,6 @@ export function formatRupees(p: number): string {
 }
 
 export function createWhatsAppUrl(phone: string, message: string): string {
-  if (!/^\\d{10}$/.test(phone)) throw new Error("A valid 10-digit WhatsApp number is required.");
+  if (!/^\d{10}$/.test(phone)) throw new Error("A valid 10-digit WhatsApp number is required.");
   return "https://wa.me/91" + phone + "?text=" + encodeURIComponent(message);
 }
