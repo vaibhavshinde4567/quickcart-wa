@@ -53,6 +53,7 @@ export default function App() {
   function createLink() {
     if (shopName.trim().length < 2) { setMessage("Enter your shop name."); return; }
     if (!/^\d{10}$/.test(whatsapp)) { setMessage("Enter a valid 10-digit WhatsApp number without +91."); return; }
+    if (upiId.trim() && !/^[A-Za-z0-9._-]+@[A-Za-z0-9.-]{2,}$/.test(upiId.trim())) { setMessage("Check the UPI ID format, or leave it blank."); return; }
     if (!products.length) { setMessage("Add at least one product."); return; }
     try {
       const catalog: ShopCatalog = { ...blank, shopName: shopName.trim(), whatsapp, upiId: upiId.trim() || undefined, products };
