@@ -14,6 +14,15 @@ export function isValidImageUrl(value: string): boolean {
   }
 }
 export type ShopCatalog = { version: 1; shopName: string; whatsapp: string; upiId?: string; products: Product[] };
+export type ProductSort = "featured" | "price-low" | "price-high" | "name";
+export function sortProducts(products: Product[], sort: ProductSort): Product[] {
+  const copy = [...products];
+  if (sort === "price-low") return copy.sort((a, b) => a.pricePaise - b.pricePaise || a.name.localeCompare(b.name));
+  if (sort === "price-high") return copy.sort((a, b) => b.pricePaise - a.pricePaise || a.name.localeCompare(b.name));
+  if (sort === "name") return copy.sort((a, b) => a.name.localeCompare(b.name));
+  return copy;
+}
+
 
 const UPI_PATTERN = /^[A-Za-z0-9._-]+@[A-Za-z0-9.-]{2,}$/;
 const MAX_PRODUCTS = 100;
