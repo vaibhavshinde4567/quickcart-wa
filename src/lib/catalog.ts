@@ -4,6 +4,12 @@ export const PRODUCT_CATEGORIES = ["General", "Food & Drinks", "Clothing", "Beau
 export type ProductCategory = typeof PRODUCT_CATEGORIES[number];
 export type Product = { id: string; name: string; pricePaise: number; description?: string; imageUrl?: string; category?: ProductCategory; stockQuantity?: number };
 
+export function parseProductPrice(value: string): number | null {
+  if (!value.trim()) return null;
+  const price = Number(value);
+  return Number.isFinite(price) && price >= 0 && price <= 10_000_000 ? price : null;
+}
+
 export function getMaxOrderQuantity(product: Product): number {
   return product.stockQuantity === undefined ? 99 : Math.min(99, product.stockQuantity);
 }
