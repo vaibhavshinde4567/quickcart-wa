@@ -36,19 +36,27 @@ export function isValidSellerDraft(value: unknown): value is SellerDraft {
     && typeof d.savedAt === "number" && Number.isFinite(d.savedAt);
 }
 
-export async function saveDraft(draft: SellerDraft): Promise<void> {
+export async function saveDraft(draft: SellerDraft): Promise<boolean> {
+  let db: IDBDatabase | undefined;
   try {
-    const db = await openDb();
+    db = await openDb();
     await new Promise<void>((resolve, reject) => {
-      const tx = db.transaction(STORE_NAME, "readwrite");
+      const tx = db!.transaction(STORE_NAME, "readwrite");
       tx.objectStore(STORE_NAME).put(draft, DRAFT_KEY);
       tx.oncomplete = () => resolve();
       tx.onerror = () => reject(tx.error);
       tx.onabort = () => reject(tx.error);
     });
-    db.close();
+    return true;
   } catch {
-    try { localStorage.setItem("quickcart-wa-draft", JSON.stringify(draft)); } catch { /* storage may be full or disabled */ }
+    try {
+      localStorage.setItem("quickcart-wa-draft", JSON.stringify(draft));
+      return true;
+    } catch {
+      return false;
+    }
+  } finally {
+    db?.close();
   }
 }
 
