@@ -1,7 +1,70 @@
 import { compressToEncodedURIComponent, decompressFromEncodedURIComponent } from "lz-string";
+
 export type Product = { id: string; name: string; pricePaise: number; description?: string };
 export type ShopCatalog = { version: 1; shopName: string; whatsapp: string; upiId?: string; products: Product[] };
-export function encodeCatalog(c: ShopCatalog): string { const s = compressToEncodedURIComponent(JSON.stringify(c)); if (s.length > 7000) throw new Error("Catalog too large for a share link."); return s; }
-export function decodeCatalog(hash: string): ShopCatalog | null { try { const raw = decompressFromEncodedURIComponent(hash.replace(/^#/, "")); if (!raw) return null; const v: unknown = JSON.parse(raw); if (!v || typeof v !== "object") return null; const d = v as Partial<ShopCatalog>; if (d.version !== 1 || typeof d.shopName !== "string" || typeof d.whatsapp !== "string" || !/^\d{10}$/.test(d.whatsapp) || !Array.isArray(d.products) || d.products.length > 100) return null; const products = d.products.filter((p): p is Product => !!p && typeof p === "object" && typeof (p as Product).id === "string" && typeof (p as Product).name === "string" && Number.isSafeInteger((p as Product).pricePaise) && (p as Product).pricePaise >= 0); if (products.length !== d.products.length) return null; return { version: 1, shopName: d.shopName.slice(0, 80), whatsapp: d.whatsapp, upiId: typeof d.upiId === "string" && /^[A-Za-z0-9._-]+@[A-Za-z0-9.-]{2,}$/.test(d.upiId) ? d.upiId.slice(0, 100) : undefined, products }; } catch { return null; } }
-export function formatRupees(p: number): string { return new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 2 }).format(p / 100); }
-export function createWhatsAppUrl(phone: string, message: string): string { return "https://wa.me/91" + phone + "?text=" + encodeURIComponent(message); }
+
+const UPI_PATTERN = /^[A-Za-z0-9._-]+@[A-Za-z0-9.-]{2,}$/;
+const MAX_PRODUCTS = 100;
+const MAX_PRICE_PAISE = 1_000_000_000;
+
+export function isValidProduct(value: unknown): value is Product {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  const p = value as Partial<Product>;
+  return typeof p.id === "string" && p.id.length > 0 && p.id.length <= 100
+    && typeof p.name === "string" && p.name.trim().length > 0 && p.name.length <= 80
+    && Number.isSafeInteger(p.pricePaise) && (p.pricePaise as number) >= 0
+    && (p.pricePaise as number) <= MAX_PRICE_PAISE
+    && (p.description === undefined || (typeof p.description === "string" && p.description.length <= 100));
+}
+
+export function isValidProductList(value: unknown): value is Product[] {
+  if (!Array.isArray(value) || value.length < 1 || value.length > MAX_PRODUCTS) return false;
+  const ids = new Set<string>();
+  for (const item of value) {
+    if (!isValidProduct(item) || ids.has(item.id)) return false;
+    ids.add(item.id);
+  }
+  return true;
+}
+
+export function isValidUpiId(value: string): boolean {
+  return UPI_PATTERN.test(value);
+}
+
+export function isValidCatalog(value: unknown): value is ShopCatalog {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  const c = value as Partial<ShopCatalog>;
+  return c.version === 1
+    && typeof c.shopName === "string" && c.shopName.trim().length >= 2 && c.shopName.length <= 80
+    && typeof c.whatsapp === "string" && /^\d{10}$/.test(c.whatsapp)
+    && (c.upiId === undefined || (typeof c.upiId === "string" && isValidUpiId(c.upiId)))
+    && isValidProductList(c.products);
+}
+
+export function encodeCatalog(c: ShopCatalog): string {
+  if (!isValidCatalog(c)) throw new Error("Shop details or product data are invalid.");
+  const s = compressToEncodedURIComponent(JSON.stringify(c));
+  if (s.length > 7000) throw new Error("Catalog too large for a share link.");
+  return s;
+}
+
+export function decodeCatalog(hash: string): ShopCatalog | null {
+  try {
+    const raw = decompressFromEncodedURIComponent(hash.replace(/^#/, ""));
+    if (!raw) return null;
+    const value: unknown = JSON.parse(raw);
+    if (!isValidCatalog(value)) return null;
+    return value;
+  } catch {
+    return null;
+  }
+}
+
+export function formatRupees(p: number): string {
+  return new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 2 }).format(p / 100);
+}
+
+export function createWhatsAppUrl(phone: string, message: string): string {
+  if (!/^\d{10}$/.test(phone)) throw new Error("A valid 10-digit WhatsApp number is required.");
+  return "https://wa.me/91" + phone + "?text=" + encodeURIComponent(message);
+}
