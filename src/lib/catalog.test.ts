@@ -20,6 +20,7 @@ describe("catalog share links", () => {
     expect(isValidCatalog(sample)).toBe(true);
     expect(decodeCatalog("not-a-catalog")).toBeNull();
     expect(decodeCatalog("")).toBeNull();
+    expect(decodeCatalog("x".repeat(7001))).toBeNull();
     expect(isValidCatalog({ ...sample, version: 2 })).toBe(false);
   });
 
