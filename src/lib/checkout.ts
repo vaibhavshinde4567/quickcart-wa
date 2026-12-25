@@ -11,7 +11,7 @@ export function calculateOrderTotal(products: Product[], quantities: Quantities)
 }
 
 export function buildOrderMessage(shopName: string, products: Product[], quantities: Quantities): string {
-  const selected = products.filter(product => Number.isInteger(quantities[product.id]) && quantities[product.id] > 0)
+  const selected = products.filter(product => Number.isInteger(quantities[product.id]) && quantities[product.id] > 0 && quantities[product.id] <= 99)
     .map(product => "- " + product.name + " x " + quantities[product.id] + " = " + formatRupees(product.pricePaise * quantities[product.id]));
   if (!selected.length) return "";
   const total = calculateOrderTotal(products, quantities);
