@@ -1,5 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { createClient, type Session } from "@supabase/supabase-js";
+import { createContext, useContext } from "react";
+import { decodeCatalog } from "../lib/catalog";
 import { LockKeyhole, Mail, ShoppingBag } from "lucide-react";
 
 // These are public browser credentials. Supabase RLS, never this key, protects data.
@@ -12,8 +14,11 @@ export const supabase = createClient(supabaseUrl, supabasePublishableKey, {
 
 type Mode = "login" | "signup" | "reset" | "recovery";
 
+const SellerSessionContext = createContext<Session | null>(null);
+export function useSellerSession() { return useContext(SellerSessionContext); }
+
 export function SellerAuthGate({ children }: { children: React.ReactNode }) {
-  const isBuyerLink = typeof window !== "undefined" && Boolean(window.location.hash && window.location.hash.length > 1);
+  const isBuyerLink = typeof window !== "undefined" && Boolean(decodeCatalog(window.location.hash));
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(!isBuyerLink);
   const [mode, setMode] = useState<Mode>("login");
@@ -46,7 +51,7 @@ export function SellerAuthGate({ children }: { children: React.ReactNode }) {
 
   if (isBuyerLink) return <>{children}</>;
   if (loading) return <AuthShell><p className="text-sm text-slate-500">Checking your secure seller session…</p></AuthShell>;
-  if (session) return <>{children}</>;
+  if (session && mode !== "recovery") return <SellerSessionContext.Provider value={session}><div className="relative"><div className="fixed right-3 top-3 z-[80]"><button className="rounded-full border border-line bg-white/95 px-3 py-2 text-xs font-semibold text-slate-600 shadow-sm backdrop-blur hover:text-forest" onClick={() => void supabase.auth.signOut()}>Sign out</button></div>{children}</div></SellerSessionContext.Provider>;
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
