@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createWhatsAppUrl, decodeCatalog, encodeCatalog, formatRupees, isValidCatalog, isValidImageUrl, sortProducts, type ShopCatalog } from "./catalog";
+import { createWhatsAppUrl, decodeCatalog, encodeCatalog, formatRupees, isValidCatalog, parseProductPrice, isValidImageUrl, sortProducts, type ShopCatalog } from "./catalog";
 
 const sample: ShopCatalog = {
   version: 1,
@@ -11,7 +11,7 @@ const sample: ShopCatalog = {
   ]
 };
 
-describe("catalog product sorting", () => {
+describe("product price input", () => {\n  it("accepts zero and valid rupee amounts", () => {\n    expect(parseProductPrice("0")).toBe(0);\n    expect(parseProductPrice("299.50")).toBe(299.5);\n  });\n\n  it("rejects blank, non-finite, negative and oversized prices", () => {\n    expect(parseProductPrice("")).toBeNull();\n    expect(parseProductPrice("   ")).toBeNull();\n    expect(parseProductPrice("abc")).toBeNull();\n    expect(parseProductPrice("-1")).toBeNull();\n    expect(parseProductPrice("10000000.01")).toBeNull();\n  });\n});\n\ndescribe("catalog product sorting", () => {
   const products = [
     { id: "b", name: "Banana", pricePaise: 200 },
     { id: "a", name: "Apple", pricePaise: 100 },
