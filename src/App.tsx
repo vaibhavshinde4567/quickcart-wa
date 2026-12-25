@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { ArrowRight, Check, Copy, Link2, MessageCircle, Plus, ShoppingBag, Store, Trash2 } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
 import { createWhatsAppUrl, decodeCatalog, encodeCatalog, formatRupees, type Product, type ShopCatalog } from "./lib/catalog";
+import { loadDraft, saveDraft } from "./lib/drafts";
 
 const blank: ShopCatalog = { version: 1, shopName: "", whatsapp: "", products: [] };
 
@@ -18,8 +19,23 @@ export default function App() {
   const [buyer, setBuyer] = useState<ShopCatalog | null>(null);
   const [qty, setQty] = useState<Record<string, number>>({});
   const [copied, setCopied] = useState(false);
+  const [draftReady, setDraftReady] = useState(false);
 
-  useEffect(() => { const data = decodeCatalog(window.location.hash); if (data) setBuyer(data); }, []);
+  useEffect(() => {
+    const data = decodeCatalog(window.location.hash);
+    if (data) setBuyer(data);
+    void loadDraft().then(draft => {
+      if (draft) { setShopName(draft.shopName); setWhatsapp(draft.whatsapp); setUpiId(draft.upiId); setProducts(draft.products); }
+      setDraftReady(true);
+    });
+  }, []);
+  useEffect(() => {
+    if (!draftReady || buyer) return;
+    const timeout = window.setTimeout(() => {
+      void saveDraft({ shopName, whatsapp, upiId, products, savedAt: Date.now() });
+    }, 350);
+    return () => window.clearTimeout(timeout);
+  }, [draftReady, buyer, shopName, whatsapp, upiId, products]);
   const total = useMemo(() => buyer ? buyer.products.reduce((sum, p) => sum + p.pricePaise * (qty[p.id] || 0), 0) : 0, [buyer, qty]);
 
   function addProduct() {
