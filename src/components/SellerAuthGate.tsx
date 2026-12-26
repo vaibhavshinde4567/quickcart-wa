@@ -115,7 +115,7 @@ export function SellerAuthGate({ children }: { children: React.ReactNode }) {
     clearFeedback();
     try {
       if (mode === "verify") {
-        if (!/^\\d{6}$/.test(emailOtp.trim())) throw new Error("Enter the 6-digit code from your email.");
+        if (!/^\\d{8}$/.test(emailOtp.trim())) throw new Error("Enter the 8-digit code from your email.");
         const { data, error: verifyError } = await supabase.auth.verifyOtp({
           email: email.trim(),
           token: emailOtp.trim(),
@@ -227,9 +227,9 @@ export function SellerAuthGate({ children }: { children: React.ReactNode }) {
         <div className="mb-5 grid h-14 w-14 place-items-center rounded-2xl bg-mint/60 text-forest"><Mail size={27}/></div>
         <p className="text-xs font-bold uppercase tracking-[0.16em] text-forest">One last step</p>
         <h1 className="mt-2 text-2xl font-bold tracking-tight text-ink">Verify your email</h1>
-        <p className="mt-2 text-sm leading-6 text-slate-500">We’ve sent a 6-digit verification code to <strong className="break-all text-slate-700">{email}</strong>.</p>
+        <p className="mt-2 text-sm leading-6 text-slate-500">We’ve sent an 8-digit verification code to <strong className="break-all text-slate-700">{email}</strong>.</p>
         <form className="mt-6 space-y-4" onSubmit={submit}>
-          <label className="block"><span className="mb-2 block text-sm font-medium text-slate-700">Email verification code</span><input className="field text-center text-2xl font-bold tracking-[0.45em]" type="text" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} required value={emailOtp} onChange={e=>setEmailOtp(e.target.value.replace(/\\D/g, "").slice(0, 6))} placeholder="••••••"/></label>
+          <label className="block"><span className="mb-2 block text-sm font-medium text-slate-700">Email verification code</span><input className="field text-center text-2xl font-bold tracking-[0.45em]" type="text" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{8}" maxLength={8} required value={emailOtp} onChange={e=>setEmailOtp(e.target.value.replace(/\\D/g, "").slice(0, 8))} placeholder="••••••••"/></label>
           {error && <p role="alert" className="rounded-xl bg-rose-50 p-3 text-sm text-rose-700">{error}</p>}
           {notice && <p role="status" className="rounded-xl bg-mint/60 p-3 text-sm leading-5 text-forest">{notice}</p>}
           <button className="primary-btn w-full justify-center py-3.5" disabled={busy}>{busy ? "Verifying…" : "Verify email & continue"}</button>
@@ -267,7 +267,7 @@ export function SellerAuthGate({ children }: { children: React.ReactNode }) {
           </>}
           {mode !== "login" && <button type="button" className="inline-flex items-center gap-1 font-semibold text-forest" onClick={()=>{setMode("login");clearFeedback();setPassword("");setConfirmPassword("");}}><ArrowLeft size={15}/> Back to login</button>}
         </div>
-        {isSignup && <p className="mt-5 rounded-xl bg-paper p-3 text-xs leading-5 text-slate-500">We’ll send a 6-digit code to your email. Your seller account will be ready after you verify it.</p>}
+        {isSignup && <p className="mt-5 rounded-xl bg-paper p-3 text-xs leading-5 text-slate-500">We’ll send an 8-digit code to your email. Your seller account will be ready after you verify it.</p>}
       </>
     )}
 
