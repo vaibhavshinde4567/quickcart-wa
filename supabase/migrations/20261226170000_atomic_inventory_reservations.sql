@@ -17,10 +17,10 @@ alter table public.products
 
 create table if not exists private.order_inventory (
   order_id uuid not null references public.orders(id) on delete cascade,
-  product_id uuid not null references public.products(id) on delete restrict,
+  product_id uuid not null,
   quantity integer not null check (quantity between 1 and 999),
   inventory_tracked boolean not null,
-  state text not null check (state in ('reserved', 'committed', 'released', 'untracked')),
+  state text not null check (state in ('reserved', 'committed', 'released', 'untracked', 'sold')),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   primary key (order_id, product_id)
@@ -234,6 +234,11 @@ begin
        where order_id = inventory_row.order_id
          and product_id = inventory_row.product_id;
     end loop;
+
+  elsif old.status = 'out_for_delivery' and new.status = 'completed' then
+    update private.order_inventory
+       set state = 'sold', updated_at = now()
+     where order_id = new.id and state = 'committed';
   end if;
 
   return new;
@@ -283,6 +288,73 @@ end;
 $function$;
 
 revoke all on function private.release_order_inventory_before_delete() from public, anon, authenticated;
+
+
+create or replace function private.enforce_product_inventory_capacity()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+  outstanding_committed integer := 0;
+  outstanding_reserved integer := 0;
+begin
+  select
+    coalesce(sum(quantity) filter (where state = 'committed'), 0),
+    coalesce(sum(quantity) filter (where state = 'reserved'), 0)
+    into outstanding_committed, outstanding_reserved
+    from private.order_inventory
+   where product_id = old.id;
+
+  if new.stock_quantity is null and (outstanding_committed > 0 or outstanding_reserved > 0) then
+    raise exception 'Stock tracking cannot be disabled while orders contain reserved inventory';
+  end if;
+
+  if new.stock_quantity is not null
+     and new.stock_quantity > 999999 - outstanding_committed then
+    raise exception 'Leave room to restore stock if an accepted order is cancelled';
+  end if;
+
+  if new.stock_quantity is not null
+     and new.stock_quantity < outstanding_reserved then
+    raise exception 'Stock cannot be reduced below the quantity reserved for pending orders';
+  end if;
+
+  return new;
+end;
+$function$;
+
+revoke all on function private.enforce_product_inventory_capacity() from public, anon, authenticated;
+
+create or replace function private.prevent_product_delete_with_active_orders()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+begin
+  if exists (
+    select 1 from private.order_inventory
+    where product_id = old.id and state in ('reserved', 'committed')
+  ) then
+    raise exception 'This product has inventory reserved for an active order and cannot be deleted yet';
+  end if;
+  return old;
+end;
+$function$;
+
+revoke all on function private.prevent_product_delete_with_active_orders() from public, anon, authenticated;
+
+drop trigger if exists enforce_product_inventory_capacity on public.products;
+create trigger enforce_product_inventory_capacity
+before update of stock_quantity on public.products
+for each row execute function private.enforce_product_inventory_capacity();
+
+drop trigger if exists prevent_product_delete_with_active_orders on public.products;
+create trigger prevent_product_delete_with_active_orders
+before delete on public.products
+for each row execute function private.prevent_product_delete_with_active_orders();
 
 drop trigger if exists record_order_inventory_after_insert on public.orders;
 create trigger record_order_inventory_after_insert
