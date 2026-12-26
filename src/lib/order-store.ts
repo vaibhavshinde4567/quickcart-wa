@@ -14,6 +14,9 @@ export type SellerOrder = {
   status: OrderStatus;
   created_at: string;
   updated_at: string;
+  delivery_latitude: number | null;
+  delivery_longitude: number | null;
+  stage_photos: Record<string,string>;
 };
 
 export async function publishShopForOrders(userId: string): Promise<string> {
@@ -26,12 +29,12 @@ export async function publishShopForOrders(userId: string): Promise<string> {
   return shop.id as string;
 }
 
-export async function createOrderRequest(shopId: string, products: Product[], quantities: Record<string, number>, customer: CustomerDetails, totalPaise: number): Promise<{ orderId: string; trackingUrl: string }> {
+export async function createOrderRequest(shopId: string, products: Product[], quantities: Record<string, number>, customer: CustomerDetails, totalPaise: number, deliveryLatitude: number, deliveryLongitude: number): Promise<{ orderId: string; trackingUrl: string }> {
   const items: OrderItem[] = products.filter(p => Number.isInteger(quantities[p.id]) && quantities[p.id] > 0)
     .map(p => ({ product_id: p.id, name: p.name, price_paise: p.pricePaise, quantity: quantities[p.id] }));
   if (!items.length || !customer.name || !Number.isSafeInteger(totalPaise) || totalPaise <= 0) throw new Error("Add an item and enter your name before placing the order.");
   const { data, error } = await supabase.functions.invoke("order-tracking", {
-    body: { action: "create", shopId, customer: { name: customer.name, address: customer.address || "", instructions: customer.instructions || "" }, items, totalPaise },
+    body: { action: "create", shopId, customer: { name: customer.name, address: customer.address || "", instructions: customer.instructions || "" }, items, totalPaise, deliveryLatitude, deliveryLongitude },
   });
   if (error || !data?.orderId || !data?.trackingToken) throw new Error(data?.error || error?.message || "Could not save your order.");
   const trackingUrl = new URL(window.location.pathname, window.location.origin);
@@ -44,13 +47,13 @@ export async function loadSellerOrders(userId: string): Promise<SellerOrder[]> {
   if (shopError) throw shopError;
   if (!shop?.id) return [];
   const { data, error } = await supabase.from("orders")
-    .select("id, customer_name, delivery_address, instructions, items, total_paise, status, created_at, updated_at")
+    .select("id, customer_name, delivery_address, instructions, items, total_paise, status, created_at, updated_at, delivery_latitude, delivery_longitude, stage_photos")
     .eq("shop_id", shop.id).order("created_at", { ascending: false }).limit(100);
   if (error) throw error;
   return (data || []) as SellerOrder[];
 }
 
-export async function updateSellerOrderStatus(orderId: string, status: OrderStatus): Promise<void> {
+export async function updateSellerOrderStatus(orderId: string, status: OrderStatus, photoKey?: string, photoUrl?: string): Promise<void> {
   const allowed: Record<OrderStatus, OrderStatus[]> = {
     new: ["confirmed", "cancelled"],
     confirmed: ["preparing", "cancelled"],
@@ -64,7 +67,13 @@ export async function updateSellerOrderStatus(orderId: string, status: OrderStat
   const { data: current, error: readError } = await supabase.from("orders").select("status").eq("id", orderId).single();
   if (readError) throw readError;
   if (!allowed[current.status as OrderStatus]?.includes(status)) throw new Error("That order status change is not allowed. Refresh the order and try again.");
-  const { data, error } = await supabase.from("orders").update({ status }).eq("id", orderId).eq("status", current.status).select("id").maybeSingle();
+  const patch: Record<string,unknown> = { status };
+  if (photoKey && photoUrl) {
+    const { data: row, error: photoReadError } = await supabase.from("orders").select("stage_photos").eq("id",orderId).single();
+    if (photoReadError) throw photoReadError;
+    patch.stage_photos = { ...(row.stage_photos || {}), [photoKey]: photoUrl };
+  }
+  const { data, error } = await supabase.from("orders").update(patch).eq("id", orderId).eq("status", current.status).select("id").maybeSingle();
   if (error) throw error;
   if (!data) throw new Error("This order was updated elsewhere. Refresh orders before trying again.");
 }
