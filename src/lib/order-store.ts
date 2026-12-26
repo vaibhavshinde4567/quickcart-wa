@@ -17,7 +17,13 @@ export type SellerOrder = {
   delivery_latitude: number | null;
   delivery_longitude: number | null;
   stage_photos: Record<string,string>;
+  payment_confirmed: boolean;
+  paid_amount_paise: number | null;
+  payment_method: "upi" | "cash" | "other" | null;
+  paid_confirmed_at: string | null;
 };
+
+export type PaymentMethod = "upi" | "cash" | "other";
 
 export async function publishShopForOrders(userId: string): Promise<string> {
   const { data: shop, error } = await supabase.from("shops").select("id").eq("owner_id", userId).maybeSingle();
@@ -47,8 +53,8 @@ export async function loadSellerOrders(userId: string): Promise<SellerOrder[]> {
   if (shopError) throw shopError;
   if (!shop?.id) return [];
   const { data, error } = await supabase.from("orders")
-    .select("id, customer_name, delivery_address, instructions, items, total_paise, status, created_at, updated_at, delivery_latitude, delivery_longitude, stage_photos")
-    .eq("shop_id", shop.id).order("created_at", { ascending: false }).limit(100);
+    .select("id, customer_name, delivery_address, instructions, items, total_paise, status, created_at, updated_at, delivery_latitude, delivery_longitude, stage_photos, payment_confirmed, paid_amount_paise, payment_method, paid_confirmed_at")
+    .eq("shop_id", shop.id).order("created_at", { ascending: false }).limit(1000);
   if (error) throw error;
   return (data || []) as SellerOrder[];
 }
@@ -76,4 +82,18 @@ export async function updateSellerOrderStatus(orderId: string, status: OrderStat
   const { data, error } = await supabase.from("orders").update(patch).eq("id", orderId).eq("status", current.status).select("id").maybeSingle();
   if (error) throw error;
   if (!data) throw new Error("This order was updated elsewhere. Refresh orders before trying again.");
+}
+
+
+export async function confirmSellerOrderPayment(orderId: string, totalPaise: number, method: PaymentMethod): Promise<{ paid_confirmed_at: string }> {
+  if (!Number.isSafeInteger(totalPaise) || totalPaise <= 0) throw new Error("The order total is invalid.");
+  const { data, error } = await supabase.from("orders")
+    .update({ payment_confirmed: true, paid_amount_paise: totalPaise, payment_method: method })
+    .eq("id", orderId)
+    .eq("payment_confirmed", false)
+    .select("id, paid_confirmed_at")
+    .single();
+  if (error) throw error;
+  if (!data) throw new Error("Payment was already confirmed or this order is unavailable.");
+  return { paid_confirmed_at: data.paid_confirmed_at as string };
 }
