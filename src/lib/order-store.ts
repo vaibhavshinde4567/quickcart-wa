@@ -50,6 +50,6 @@ export async function loadSellerOrders(userId: string): Promise<SellerOrder[]> {
 
 export async function updateSellerOrderStatus(orderId: string, status: OrderStatus): Promise<void> {
   const { error } = await supabase.from("orders")
-    .update({ status, updated_at: new Date().toISOString() }).eq("id", orderId);
+    .update({ status }).eq("id", orderId);
   if (error) throw error;
 }
