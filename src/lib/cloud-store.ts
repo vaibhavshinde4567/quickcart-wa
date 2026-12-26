@@ -116,9 +116,26 @@ export async function saveCloudDraft(userId: string, draft: SellerDraft): Promis
     updated_at: new Date().toISOString(),
   }));
 
-  if (rows.length) {
-    const { error: upsertError } = await supabase.from("products").upsert(rows, { onConflict: "id" });
-    if (upsertError) throw upsertError;
+  const { data: existingRows, error: existingRowsError } = await supabase
+    .from("products")
+    .select("id")
+    .eq("shop_id", shopId);
+  if (existingRowsError) throw existingRowsError;
+
+  const existingIds = new Set((existingRows || []).map((row: { id: string }) => row.id));
+  const newRows = rows.filter((row) => !existingIds.has(row.id));
+  const existingProductRows = rows
+    .filter((row) => existingIds.has(row.id))
+    .map(({ stock_quantity: _stockQuantity, ...row }) => row);
+
+  // Background draft sync must never overwrite stock changed by an order transaction.
+  if (newRows.length) {
+    const { error: insertError } = await supabase.from("products").upsert(newRows, { onConflict: "id" });
+    if (insertError) throw insertError;
+  }
+  if (existingProductRows.length) {
+    const { error: updateError } = await supabase.from("products").upsert(existingProductRows, { onConflict: "id" });
+    if (updateError) throw updateError;
   }
 
   const { data: existing, error: existingError } = await supabase
@@ -135,4 +152,25 @@ export async function saveCloudDraft(userId: string, draft: SellerDraft): Promis
   }
 
   return true;
+}
+
+
+export async function updateCloudProductStock(userId: string, productId: string, stockQuantity: number | null): Promise<void> {
+  if (stockQuantity !== null && (!Number.isSafeInteger(stockQuantity) || stockQuantity < 0 || stockQuantity > 999999)) {
+    throw new Error("Enter a valid stock quantity.");
+  }
+  const { data: shop, error: shopError } = await supabase
+    .from("shops")
+    .select("id")
+    .eq("owner_id", userId)
+    .maybeSingle();
+  if (shopError) throw shopError;
+  if (!shop?.id) return;
+
+  const { error } = await supabase
+    .from("products")
+    .update({ stock_quantity: stockQuantity, updated_at: new Date().toISOString() })
+    .eq("id", stableProductUuid(userId, productId))
+    .eq("shop_id", shop.id);
+  if (error) throw new Error(error.message.includes("reserved") ? "Some units are reserved for pending orders. Stock cannot be reduced below the reserved quantity." : error.message);
 }
