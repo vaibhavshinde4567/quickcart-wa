@@ -38,6 +38,7 @@ export function SellerAuthGate({ children }: { children: React.ReactNode }) {
   const [shopName, setShopName] = useState("");
   const [whatsapp, setWhatsapp] = useState("");
   const [email, setEmail] = useState("");
+  const [emailOtp, setEmailOtp] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -113,7 +114,19 @@ export function SellerAuthGate({ children }: { children: React.ReactNode }) {
     setBusy(true);
     clearFeedback();
     try {
-      if (mode === "signup") {
+      if (mode === "verify") {
+        if (!/^\\d{6}$/.test(emailOtp.trim())) throw new Error("Enter the 6-digit code from your email.");
+        const { data, error: verifyError } = await supabase.auth.verifyOtp({
+          email: email.trim(),
+          token: emailOtp.trim(),
+          type: "signup",
+        });
+        if (verifyError) throw verifyError;
+        if (data.session) setSession(data.session);
+        setEmailOtp("");
+        setNotice("Email verified successfully. Your QuickCart seller account is ready.");
+        setMode("login");
+      } else if (mode === "signup") {
         if (fullName.trim().length < 2) throw new Error("Enter your full name.");
         if (shopName.trim().length < 2) throw new Error("Enter your shop or business name.");
         if (!/^\d{10}$/.test(whatsapp.trim())) throw new Error("Enter a valid 10-digit WhatsApp number.");
@@ -214,17 +227,15 @@ export function SellerAuthGate({ children }: { children: React.ReactNode }) {
         <div className="mb-5 grid h-14 w-14 place-items-center rounded-2xl bg-mint/60 text-forest"><Mail size={27}/></div>
         <p className="text-xs font-bold uppercase tracking-[0.16em] text-forest">One last step</p>
         <h1 className="mt-2 text-2xl font-bold tracking-tight text-ink">Verify your email</h1>
-        <p className="mt-2 text-sm leading-6 text-slate-500">We’ve requested a confirmation email for <strong className="break-all text-slate-700">{email}</strong>.</p>
-        <ol className="mt-6 space-y-4">
-          <li className="flex gap-3"><span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-paper text-sm font-bold text-forest">1</span><span className="pt-1 text-sm leading-5 text-slate-600">Open your email inbox and find the QuickCart account confirmation message.</span></li>
-          <li className="flex gap-3"><span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-paper text-sm font-bold text-forest">2</span><span className="pt-1 text-sm leading-5 text-slate-600">Open the message and tap <strong>Confirm your email</strong>.</span></li>
-          <li className="flex gap-3"><span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-paper text-sm font-bold text-forest">3</span><span className="pt-1 text-sm leading-5 text-slate-600">You’ll return to QuickCart. Then log in with your email and password.</span></li>
-        </ol>
-        {error && <p role="alert" className="mt-5 rounded-xl bg-rose-50 p-3 text-sm text-rose-700">{error}</p>}
-        {notice && <p role="status" className="mt-5 rounded-xl bg-mint/60 p-3 text-sm leading-5 text-forest">{notice}</p>}
-        <button type="button" className="primary-btn mt-6 w-full justify-center py-3.5" onClick={() => { setMode("login"); clearFeedback(); setPassword(""); }}>I’ve confirmed — go to login</button>
-        <button type="button" className="mt-4 w-full text-sm font-semibold text-forest disabled:opacity-50" disabled={busy} onClick={() => void resendConfirmation()}>{busy ? "Sending…" : "Resend confirmation email"}</button>
-        <p className="mt-4 text-center text-xs leading-5 text-slate-400">If it isn’t in your inbox, check your spam or junk folder.</p>
+        <p className="mt-2 text-sm leading-6 text-slate-500">We’ve sent a 6-digit verification code to <strong className="break-all text-slate-700">{email}</strong>.</p>
+        <form className="mt-6 space-y-4" onSubmit={submit}>
+          <label className="block"><span className="mb-2 block text-sm font-medium text-slate-700">Email verification code</span><input className="field text-center text-2xl font-bold tracking-[0.45em]" type="text" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} required value={emailOtp} onChange={e=>setEmailOtp(e.target.value.replace(/\\D/g, "").slice(0, 6))} placeholder="••••••"/></label>
+          {error && <p role="alert" className="rounded-xl bg-rose-50 p-3 text-sm text-rose-700">{error}</p>}
+          {notice && <p role="status" className="rounded-xl bg-mint/60 p-3 text-sm leading-5 text-forest">{notice}</p>}
+          <button className="primary-btn w-full justify-center py-3.5" disabled={busy}>{busy ? "Verifying…" : "Verify email & continue"}</button>
+        </form>
+        <button type="button" className="mt-4 w-full text-sm font-semibold text-forest disabled:opacity-50" disabled={busy} onClick={() => void resendConfirmation()}>{busy ? "Sending…" : "Resend code"}</button>
+        <p className="mt-4 text-center text-xs leading-5 text-slate-400">Enter the latest code sent to your inbox. Check spam or junk if you can’t find it.</p>
       </div>
     ) : (
       <>
@@ -256,7 +267,7 @@ export function SellerAuthGate({ children }: { children: React.ReactNode }) {
           </>}
           {mode !== "login" && <button type="button" className="inline-flex items-center gap-1 font-semibold text-forest" onClick={()=>{setMode("login");clearFeedback();setPassword("");setConfirmPassword("");}}><ArrowLeft size={15}/> Back to login</button>}
         </div>
-        {isSignup && <p className="mt-5 rounded-xl bg-paper p-3 text-xs leading-5 text-slate-500">We’ll send a verification link to your email. Your seller account won’t be ready until you confirm it.</p>}
+        {isSignup && <p className="mt-5 rounded-xl bg-paper p-3 text-xs leading-5 text-slate-500">We’ll send a 6-digit code to your email. Your seller account will be ready after you verify it.</p>}
       </>
     )}
 
