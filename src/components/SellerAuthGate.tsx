@@ -4,7 +4,6 @@ import { createContext, useContext } from "react";
 import { decodeCatalog } from "../lib/catalog";
 import {
   ArrowLeft,
-  CheckCircle2,
   LockKeyhole,
   Mail,
   Phone,
