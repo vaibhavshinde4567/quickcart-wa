@@ -5,7 +5,7 @@ import { QRCodeSVG } from "qrcode.react";
 import { createWhatsAppUrl, decodeCatalog, encodeCatalog, formatRupees, getMaxOrderQuantity, parseProductPrice, PRODUCT_CATEGORIES, sortProducts, type Product, type ProductSort, type ShopCatalog } from "./lib/catalog";
 import { loadDraft, saveDraft } from "./lib/drafts";
 import { loadCloudDraft, saveCloudDraft, stableProductUuid } from "./lib/cloud-store";
-import { getCatalogStats } from "./lib/dashboard";
+
 import { buildOrderMessage, calculateOrderTotal, createUpiPaymentLink, normalizeCustomerDetails } from "./lib/checkout";
 import { uploadProductImage } from "./lib/image-upload";
 import { useSellerSession } from "./components/SellerAuthGate";
