@@ -2,7 +2,7 @@ import { supabase } from "../components/SellerAuthGate";
 import type { Product } from "./catalog";
 import type { CustomerDetails } from "./checkout";
 
-export type OrderStatus = "new" | "confirmed" | "preparing" | "ready" | "completed" | "cancelled";
+export type OrderStatus = "new" | "confirmed" | "preparing" | "packed" | "ready" | "out_for_delivery" | "completed" | "cancelled";
 export type OrderItem = { product_id: string; name: string; price_paise: number; quantity: number };
 export type SellerOrder = {
   id: string;
@@ -49,7 +49,20 @@ export async function loadSellerOrders(userId: string): Promise<SellerOrder[]> {
 }
 
 export async function updateSellerOrderStatus(orderId: string, status: OrderStatus): Promise<void> {
-  const { error } = await supabase.from("orders")
-    .update({ status }).eq("id", orderId);
+  const allowed: Record<OrderStatus, OrderStatus[]> = {
+    new: ["confirmed", "cancelled"],
+    confirmed: ["preparing", "cancelled"],
+    preparing: ["packed", "cancelled"],
+    packed: ["ready", "cancelled"],
+    ready: ["out_for_delivery", "cancelled"],
+    out_for_delivery: ["completed"],
+    completed: [],
+    cancelled: [],
+  };
+  const { data: current, error: readError } = await supabase.from("orders").select("status").eq("id", orderId).single();
+  if (readError) throw readError;
+  if (!allowed[current.status as OrderStatus]?.includes(status)) throw new Error("That order status change is not allowed. Refresh the order and try again.");
+  const { data, error } = await supabase.from("orders").update({ status }).eq("id", orderId).eq("status", current.status).select("id").maybeSingle();
   if (error) throw error;
+  if (!data) throw new Error("This order was updated elsewhere. Refresh orders before trying again.");
 }
