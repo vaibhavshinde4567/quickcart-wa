@@ -13,6 +13,8 @@ import {
 } from "lucide-react";
 
 // These are public browser credentials. Supabase RLS, never this key, protects data.
+const arrivedFromSignupConfirmation = typeof window !== "undefined" && new URLSearchParams(window.location.hash.slice(1)).get("type") === "signup";
+
 const supabaseUrl = "https://rdqfukogvmoxyicsrbmg.supabase.co";
 const supabasePublishableKey = "sb_publishable_eL44qEf3lQ4Z7fZy6cxIwA_aaC2lj2p";
 
@@ -44,7 +46,7 @@ export function SellerAuthGate({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (isBuyerLink) return;
     let alive = true;
-    const returnedFromConfirmation = new URLSearchParams(window.location.search).get("email_confirmed") === "1";
+    const returnedFromConfirmation = arrivedFromSignupConfirmation || new URLSearchParams(window.location.search).get("email_confirmed") === "1";
     if (returnedFromConfirmation) {
       confirmationReturnRef.current = "pending";
       window.history.replaceState({}, document.title, window.location.pathname + window.location.hash);
@@ -118,7 +120,7 @@ export function SellerAuthGate({ children }: { children: React.ReactNode }) {
           email: email.trim(),
           password,
           options: {
-            emailRedirectTo: window.location.origin + "/?email_confirmed=1",
+            emailRedirectTo: window.location.origin,
             data: {
               full_name: fullName.trim(),
               shop_name: shopName.trim(),
@@ -170,7 +172,7 @@ export function SellerAuthGate({ children }: { children: React.ReactNode }) {
       const { error: resendError } = await supabase.auth.resend({
         type: "signup",
         email: email.trim(),
-        options: { emailRedirectTo: window.location.origin + "/?email_confirmed=1" },
+        options: { emailRedirectTo: window.location.origin },
       });
       if (resendError) throw resendError;
       setNotice("A fresh confirmation email has been requested. Check your inbox and spam folder.");
