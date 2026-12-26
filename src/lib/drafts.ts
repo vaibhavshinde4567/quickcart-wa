@@ -32,7 +32,8 @@ function openDb(): Promise<IDBDatabase> {
 export function isValidSellerDraft(value: unknown): value is SellerDraft {
   if (!value || typeof value !== "object" || Array.isArray(value)) return false;
   const d = value as Partial<SellerDraft>;
-  return (d.fullName === undefined || (typeof d.fullName === "string" && d.fullName.length <= 80))\n    && typeof d.shopName === "string" && d.shopName.length <= 80
+  return (d.fullName === undefined || (typeof d.fullName === "string" && d.fullName.length <= 80))
+    && typeof d.shopName === "string" && d.shopName.length <= 80
     && typeof d.whatsapp === "string" && d.whatsapp.length <= 10
     && typeof d.upiId === "string" && d.upiId.length <= 100
     && isValidProductList(d.products, true)
