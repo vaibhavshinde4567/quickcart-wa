@@ -26,15 +26,17 @@ export async function publishShopForOrders(userId: string): Promise<string> {
   return shop.id as string;
 }
 
-export async function createOrderRequest(shopId: string, products: Product[], quantities: Record<string, number>, customer: CustomerDetails, totalPaise: number): Promise<void> {
+export async function createOrderRequest(shopId: string, products: Product[], quantities: Record<string, number>, customer: CustomerDetails, totalPaise: number): Promise<{ orderId: string; trackingUrl: string }> {
   const items: OrderItem[] = products.filter(p => Number.isInteger(quantities[p.id]) && quantities[p.id] > 0)
     .map(p => ({ product_id: p.id, name: p.name, price_paise: p.pricePaise, quantity: quantities[p.id] }));
   if (!items.length || !customer.name || !Number.isSafeInteger(totalPaise) || totalPaise <= 0) throw new Error("Add an item and enter your name before placing the order.");
-  const { error } = await supabase.from("orders").insert({
-    shop_id: shopId, customer_name: customer.name, delivery_address: customer.address || null,
-    instructions: customer.instructions || null, items, total_paise: totalPaise,
+  const { data, error } = await supabase.functions.invoke("order-tracking", {
+    body: { action: "create", shopId, customer: { name: customer.name, address: customer.address || "", instructions: customer.instructions || "" }, items, totalPaise },
   });
-  if (error) throw error;
+  if (error || !data?.orderId || !data?.trackingToken) throw new Error(data?.error || error?.message || "Could not save your order.");
+  const trackingUrl = new URL(window.location.pathname, window.location.origin);
+  trackingUrl.searchParams.set("track", data.trackingToken);
+  return { orderId: data.orderId as string, trackingUrl: trackingUrl.toString() };
 }
 
 export async function loadSellerOrders(userId: string): Promise<SellerOrder[]> {
