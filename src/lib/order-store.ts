@@ -1,6 +1,7 @@
 import { supabase } from "../components/SellerAuthGate";
 import type { Product } from "./catalog";
 import type { CustomerDetails } from "./checkout";
+import { stableProductUuid } from "./cloud-store";
 
 export type OrderStatus = "new" | "confirmed" | "preparing" | "ready" | "completed" | "cancelled";
 export type OrderItem = { product_id: string; name: string; price_paise: number; quantity: number };
