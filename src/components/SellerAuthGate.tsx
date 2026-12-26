@@ -4,6 +4,8 @@ import { createContext, useContext } from "react";
 import { decodeCatalog } from "../lib/catalog";
 import {
   ArrowLeft,
+  Eye,
+  EyeOff,
   LockKeyhole,
   Mail,
   Phone,
@@ -38,6 +40,8 @@ export function SellerAuthGate({ children }: { children: React.ReactNode }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
@@ -238,8 +242,8 @@ export function SellerAuthGate({ children }: { children: React.ReactNode }) {
             <Field label="WhatsApp number" icon={<Phone size={17}/>}><input className="field pl-10" type="tel" inputMode="numeric" autoComplete="tel-national" required pattern="[0-9]{10}" maxLength={10} value={whatsapp} onChange={e=>setWhatsapp(e.target.value.replace(/\D/g, "").slice(0, 10))} placeholder="10-digit mobile number"/></Field>
           </>}
           {!isRecovery && <Field label="Email address" icon={<Mail size={17}/>}><input className="field pl-10" type="email" autoComplete="email" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@example.com"/></Field>}
-          {!isReset && <Field label={isRecovery ? "New password" : "Password"} icon={<LockKeyhole size={17}/>}><input className="field pl-10" type="password" required minLength={8} autoComplete={isSignup || isRecovery ? "new-password" : "current-password"} value={password} onChange={e=>setPassword(e.target.value)} placeholder="At least 8 characters"/></Field>}
-          {(isSignup || isRecovery) && <Field label="Confirm password" icon={<LockKeyhole size={17}/>}><input className="field pl-10" type="password" required minLength={8} autoComplete="new-password" value={confirmPassword} onChange={e=>setConfirmPassword(e.target.value)} placeholder="Enter your password again"/></Field>}
+          {!isReset && <Field label={isRecovery ? "New password" : "Password"} icon={<LockKeyhole size={17}/>}><div className="relative"><input className="field has-toggle" type={showPassword ? "text" : "password"} required minLength={8} autoComplete={isSignup || isRecovery ? "new-password" : "current-password"} value={password} onChange={e=>setPassword(e.target.value)} placeholder="At least 8 characters"/><button type="button" className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md p-1 text-slate-400 hover:text-forest focus-visible:outline-2 focus-visible:outline-forest" aria-label={showPassword ? "Hide password" : "Show password"} aria-pressed={showPassword} onClick={()=>setShowPassword(v=>!v)}>{showPassword ? <EyeOff size={18}/> : <Eye size={18}/>}</button></div></Field>}
+          {(isSignup || isRecovery) && <Field label="Confirm password" icon={<LockKeyhole size={17}/>}><div className="relative"><input className="field has-toggle" type={showConfirmPassword ? "text" : "password"} required minLength={8} autoComplete="new-password" value={confirmPassword} onChange={e=>setConfirmPassword(e.target.value)} placeholder="Enter your password again"/><button type="button" className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md p-1 text-slate-400 hover:text-forest focus-visible:outline-2 focus-visible:outline-forest" aria-label={showConfirmPassword ? "Hide password" : "Show password"} aria-pressed={showConfirmPassword} onClick={()=>setShowConfirmPassword(v=>!v)}>{showConfirmPassword ? <EyeOff size={18}/> : <Eye size={18}/>}</button></div></Field>}
           {error && <p role="alert" className="rounded-xl bg-rose-50 p-3 text-sm text-rose-700">{error}</p>}
           {notice && <p role="status" className="rounded-xl bg-mint/60 p-3 text-sm leading-5 text-forest">{notice}</p>}
           <button className="primary-btn w-full justify-center py-3.5" disabled={busy}>{busy ? "Please wait…" : isSignup ? "Create seller account" : isReset ? "Send reset link" : isRecovery ? "Update password" : "Log in to QuickCart"}</button>
