@@ -24,8 +24,8 @@ const CATEGORIES = ["General", "Food & Drinks", "Clothing", "Beauty", "Electroni
 
 function slugForShop(shopName: string, userId: string): string {
   const base = shopName.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "")
-    .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "shop";
-  return (base + "-" + userId.replace(/-/g, "").slice(-6)).slice(0, 50);
+    .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 39) || "shop";
+  return (base + "-" + userId.replace(/-/g, "").slice(-10)).slice(0, 50);
 }
 
 function stableProductUuid(userId: string, productId: string): string {
