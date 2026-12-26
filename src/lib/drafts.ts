@@ -1,6 +1,7 @@
 import { isValidProductList, type Product } from "./catalog";
 
 export type SellerDraft = {
+  fullName?: string;
   shopName: string;
   whatsapp: string;
   upiId: string;
