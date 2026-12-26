@@ -28,7 +28,7 @@ function slugForShop(shopName: string, userId: string): string {
   return (base + "-" + userId.replace(/-/g, "").slice(-10)).slice(0, 50);
 }
 
-function stableProductUuid(userId: string, productId: string): string {
+export function stableProductUuid(userId: string, productId: string): string {
   if (UUID_PATTERN.test(productId)) return productId;
   const input = userId + ":" + productId;
   const seeds = [2166136261, 2246822519, 3266489917, 668265263];

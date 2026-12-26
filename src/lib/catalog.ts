@@ -23,7 +23,7 @@ export function isValidImageUrl(value: string): boolean {
     return false;
   }
 }
-export type ShopCatalog = { version: 1; shopName: string; whatsapp: string; upiId?: string; products: Product[] };
+export type ShopCatalog = { version: 1; shopName: string; whatsapp: string; upiId?: string; shopId?: string; products: Product[] };
 export type ProductSort = "featured" | "price-low" | "price-high" | "name";
 export function sortProducts(products: Product[], sort: ProductSort): Product[] {
   const copy = [...products];
