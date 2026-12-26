@@ -30,7 +30,7 @@ const SellerSessionContext = createContext<Session | null>(null);
 export function useSellerSession() { return useContext(SellerSessionContext); }
 
 export function SellerAuthGate({ children }: { children: React.ReactNode }) {
-  const isBuyerLink = typeof window !== "undefined" && Boolean(decodeCatalog(window.location.hash));
+  const isBuyerLink = typeof window !== "undefined" && (Boolean(decodeCatalog(window.location.hash)) || new URLSearchParams(window.location.search).has("track"));
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(!isBuyerLink);
   const [mode, setMode] = useState<Mode>("login");
