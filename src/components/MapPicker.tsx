@@ -1,0 +1,12 @@
+import { useEffect, useRef } from "react";
+declare global { interface Window { L?: any } }
+type Props={latitude:number|null;longitude:number|null;onChange:(latitude:number,longitude:number)=>void};
+export default function MapPicker({latitude,longitude,onChange}:Props){
+ const host=useRef<HTMLDivElement|null>(null);const map=useRef<any>(null);const marker=useRef<any>(null);const callback=useRef(onChange);callback.current=onChange;
+ useEffect(()=>{let cancelled=false;const cssId="quickcart-leaflet-css";if(!document.getElementById(cssId)){const l=document.createElement("link");l.id=cssId;l.rel="stylesheet";l.href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";document.head.appendChild(l);}
+ const start=()=>{if(cancelled||!host.current||!window.L)return;const L=window.L;const initial:[number,number]=latitude!==null&&longitude!==null?[latitude,longitude]:[20.5937,78.9629];const instance=L.map(host.current,{scrollWheelZoom:false}).setView(initial,latitude!==null?16:5);L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(instance);const place=(lat:number,lng:number)=>{if(marker.current)marker.current.remove();marker.current=L.marker([lat,lng]).addTo(instance);callback.current(lat,lng);};if(latitude!==null&&longitude!==null)marker.current=L.marker([latitude,longitude]).addTo(instance);instance.on("click",(e:any)=>place(e.latlng.lat,e.latlng.lng));map.current=instance;setTimeout(()=>instance.invalidateSize(),100);};
+ if(window.L)start();else{let script=document.querySelector<HTMLScriptElement>('script[data-quickcart-leaflet]');if(!script){script=document.createElement("script");script.src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";script.dataset.quickcartLeaflet="true";document.body.appendChild(script);}script.addEventListener("load",start);}
+ return()=>{cancelled=true;if(map.current){map.current.remove();map.current=null;marker.current=null;}};},[]);
+ useEffect(()=>{if(map.current&&latitude!==null&&longitude!==null){map.current.setView([latitude,longitude],16);if(marker.current)marker.current.setLatLng([latitude,longitude]);else marker.current=window.L.marker([latitude,longitude]).addTo(map.current);}},[latitude,longitude]);
+ return <div><div ref={host} className="h-64 w-full overflow-hidden rounded-xl border border-line bg-paper"/><p className="mt-2 text-xs text-slate-500">Tap the map to place or move your delivery pin. Map data © OpenStreetMap contributors.</p></div>;
+}
