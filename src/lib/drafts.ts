@@ -66,40 +66,24 @@ export async function loadDraft(userId?: string): Promise<SellerDraft | null> {
   try {
     const db = await openDb();
     const result = await new Promise<SellerDraft | undefined>((resolve, reject) => {
-      const tx = db.transaction(STORE_NAME, userId ? "readwrite" : "readonly");
-      const store = tx.objectStore(STORE_NAME);
-      const request = store.get(draftKey(userId));
-      request.onsuccess = () => {
-        const found = request.result as SellerDraft | undefined;
-        if (found || !userId) { resolve(found); return; }
-        const legacyRequest = store.get(DRAFT_KEY);
-        legacyRequest.onsuccess = () => {
-          const legacy = legacyRequest.result as SellerDraft | undefined;
-          if (isValidSellerDraft(legacy)) store.put(legacy, draftKey(userId));
-          resolve(legacy);
-        };
-        legacyRequest.onerror = () => reject(legacyRequest.error);
-      };
+      const tx = db.transaction(STORE_NAME, "readonly");
+      const request = tx.objectStore(STORE_NAME).get(draftKey(userId));
+      request.onsuccess = () => resolve(request.result as SellerDraft | undefined);
       request.onerror = () => reject(request.error);
     });
     db.close();
     if (isValidSellerDraft(result)) return result;
   } catch {
-    // Try the localStorage fallback below.
+    // Try this account's localStorage fallback below.
   }
+
   try {
-    const raw = localStorage.getItem(localDraftKey(userId)) || (userId ? localStorage.getItem("quickcart-wa-draft") : null);
+    // Never fall back from an authenticated account to the old shared draft.
+    const raw = localStorage.getItem(localDraftKey(userId));
     if (!raw) return null;
     const value: unknown = JSON.parse(raw);
-    if (!value || typeof value !== "object" || Array.isArray(value)) return null;
-    const candidate = value as Partial<SellerDraft>;
-    const normalized: SellerDraft = {
-      shopName: typeof candidate.shopName === "string" ? candidate.shopName : "",
-      whatsapp: typeof candidate.whatsapp === "string" ? candidate.whatsapp : "",
-      upiId: typeof candidate.upiId === "string" ? candidate.upiId : "",
-      products: Array.isArray(candidate.products) ? candidate.products : [],
-      savedAt: typeof candidate.savedAt === "number" ? candidate.savedAt : Date.now()
-    };
-    return isValidSellerDraft(normalized) ? normalized : null;
-  } catch { return null; }
+    return isValidSellerDraft(value) ? value : null;
+  } catch {
+    return null;
+  }
 }
