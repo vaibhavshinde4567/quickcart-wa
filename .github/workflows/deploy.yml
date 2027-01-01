@@ -24,7 +24,7 @@ jobs:
       - name: Build production assets
         run: npm run build
       - name: Deploy Worker and static assets
-        uses: cloudflare/wrangler-action@v3
+        uses: cloudflare/wrangler-action@v4
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
