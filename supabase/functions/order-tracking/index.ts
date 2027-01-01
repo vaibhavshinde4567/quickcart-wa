@@ -12,6 +12,14 @@ Deno.serve(async(req)=>{
  if(req.method!=="POST")return reply({error:"Method not allowed"},405);
  try{
   const body=await req.json();
+  if(body.action==="publicRating"){
+   const shopId=body.shopId;
+   if(typeof shopId!=="string"||!/^[0-9a-f-]{36}$/i.test(shopId))return reply({error:"Invalid shop."},400);
+   const {data,error}=await admin.rpc("get_public_shop_rating_summary",{p_shop_id:shopId});
+   if(error)return reply({error:"Rating summary is temporarily unavailable."},503);
+   const summary=data?.[0];
+   return reply({averageRating:Number(summary?.average_rating||0),reviewCount:Number(summary?.review_count||0)});
+  }
   if(body.action==="create"){
    const {shopId,customer,items,totalPaise,deliveryLatitude,deliveryLongitude}=body;
    if(typeof shopId!=="string"||!/^[0-9a-f-]{36}$/i.test(shopId))return reply({error:"Invalid shop."},400);
